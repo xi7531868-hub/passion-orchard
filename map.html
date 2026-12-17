@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>果园漫步 · 果子的心愿 | 双江黄金百香果</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    color:#fff8e8; overflow:hidden; background:#26190a;
+  }
+  .bg{position:fixed;inset:0;z-index:0;background:url("assets/bg/orchard.jpg") center center / cover no-repeat;transform:scale(1.04);}
+  .veil{
+    position:fixed;inset:0;z-index:1;
+    background:linear-gradient(180deg,rgba(48,30,8,.55) 0%,rgba(48,30,8,.28) 38%,rgba(34,22,6,.80) 100%);
+  }
+
+  /* ===== 顶部 ===== */
+  .topbar{
+    position:fixed;top:14px;left:14px;right:14px;z-index:7;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .brand{
+    font-size:13px;font-weight:700;letter-spacing:2px;color:#ffe9bd;
+    background:rgba(74,48,16,.46);border:1px solid rgba(255,224,160,.45);
+    padding:6px 14px;border-radius:999px;backdrop-filter:blur(4px);
+  }
+  .back{
+    font-size:13px;font-weight:700;color:#ffe9bd;text-decoration:none;
+    background:rgba(74,48,16,.4);border:1px solid rgba(255,224,160,.38);
+    padding:6px 13px;border-radius:999px;
+  }
+  .back:active{background:rgba(120,78,22,.6);}
+  .counter{
+    margin-left:auto;font-size:13px;font-weight:900;color:#4a2c06;
+    background:linear-gradient(180deg,#ffe89a,#ffcf55);
+    padding:6px 14px;border-radius:999px;border:1px solid #fff3cd;
+    box-shadow:0 6px 16px rgba(20,12,2,.35);white-space:nowrap;
+  }
+
+  /* ===== 标题 ===== */
+  .head{
+    position:fixed;left:0;right:0;top:16%;z-index:4;text-align:center;pointer-events:none;padding:0 20px;
+  }
+  .head h1{
+    font-size:clamp(22px,4.4vw,42px);font-weight:900;letter-spacing:3px;
+    background:linear-gradient(180deg,#fff6d8,#ffd45e 70%,#ffb62e);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(90,52,4,.75)) drop-shadow(0 10px 22px rgba(30,18,4,.5));
+  }
+  .head p{
+    margin-top:8px;font-size:clamp(12px,1.7vw,15px);color:#fdeccb;letter-spacing:1px;
+    text-shadow:0 1px 6px rgba(0,0,0,.6);
+  }
+
+  /* ===== 地图舞台 ===== */
+  .stage{
+    position:fixed;inset:0;z-index:3;
+    width:min(1180px,100vw);height:100%;margin:0 auto;
+  }
+  .path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+  .path path{
+    fill:none;stroke:rgba(255,224,150,.6);stroke-width:2;stroke-linecap:round;
+    vector-effect:non-scaling-stroke;
+    stroke-dasharray:7 9;filter:drop-shadow(0 0 5px rgba(255,196,80,.55));
+    animation:march 22s linear infinite;
+  }
+  @keyframes march{to{stroke-dashoffset:-320;}}
+
+  .node{
+    position:absolute;transform:translate(-50%,-50%);
+    width:clamp(40px,6.6vmin,56px);height:clamp(40px,6.6vmin,56px);
+    border:none;border-radius:50%;cursor:pointer;padding:0;
+    display:flex;align-items:center;justify-content:center;
+    font-family:inherit;font-weight:900;font-size:clamp(14px,2.1vmin,18px);color:#5a3305;
+    background:radial-gradient(circle at 34% 30%,#fff3c6,#ffd24d 62%,#f0a41b);
+    border:2px solid rgba(255,255,255,.9);
+    box-shadow:0 8px 18px rgba(24,14,3,.45),inset 0 1px 0 rgba(255,255,255,.85);
+    transition:transform .16s ease, filter .16s ease;
+  }
+  .node::after{
+    content:"";position:absolute;inset:-9px;border-radius:50%;
+    border:2px dashed rgba(255,232,150,.65);
+    animation:halo 2.6s ease-in-out infinite;
+  }
+  @keyframes halo{0%,100%{transform:scale(.92);opacity:.35;}50%{transform:scale(1.06);opacity:.9;}}
+  .node:active{transform:translate(-50%,-50%) scale(.94);}
+  .node .dot{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;
+    background:#3fae63;border:2px solid #fff6dd;display:none;}
+  .node.done{
+    background:radial-gradient(circle at 34% 30%,#f6ffef,#a8ddb0 62%,#5fb679);
+    color:#12452a;filter:saturate(.95);
+  }
+  .node.done::after{display:none;}
+  .node.done .dot{display:block;}
+
+  /* ===== 底部提示 ===== */
+  .tip{
+    position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;
+    font-size:12.5px;letter-spacing:1px;color:#ffe9bd;text-align:center;
+    background:rgba(52,33,11,.62);border:1px solid rgba(255,224,160,.32);
+    padding:8px 18px;border-radius:999px;backdrop-filter:blur(4px);max-width:92vw;
+  }
+
+  /* ===== 心愿卡（底部抽屉） ===== */
+  .sheet-mask{
+    position:fixed;inset:0;z-index:20;background:rgba(22,14,4,.62);
+    opacity:0;pointer-events:none;transition:opacity .22s ease;backdrop-filter:blur(2px);
+  }
+  .sheet-mask.on{opacity:1;pointer-events:auto;}
+  .sheet{
+    position:fixed;left:50%;bottom:0;z-index:21;transform:translate(-50%,104%);
+    width:min(600px,100vw);max-height:min(78vh,620px);overflow-y:auto;
+    background:linear-gradient(180deg,#fffaf0,#fdefd2 60%,#f8e3bd);
+    border-radius:26px 26px 0 0;border:2px solid #f2cf8d;border-bottom:none;
+    box-shadow:0 -18px 46px rgba(18,10,2,.55);
+    padding:22px 24px calc(24px + env(safe-area-inset-bottom));
+    color:#5a3404;transition:transform .28s cubic-bezier(.22,1,.32,1);
+  }
+  .sheet.on{transform:translate(-50%,0);}
+  .sheet .handle{width:52px;height:5px;border-radius:99px;background:rgba(120,78,22,.28);margin:0 auto 16px;}
+  .sheet .who{
+    display:inline-block;font-size:12px;font-weight:900;letter-spacing:1.5px;
+    color:#8a5410;background:rgba(176,106,28,.14);padding:5px 13px;border-radius:999px;
+  }
+  .sheet .mark{font-family:Georgia,serif;font-size:46px;line-height:.6;color:#e7a94e;margin:16px 0 2px;}
+  .sheet .line{
+    font-size:clamp(19px,4.6vw,25px);font-weight:900;line-height:1.55;color:#a9550f;letter-spacing:.5px;
+  }
+  .sheet .from{margin-top:12px;font-size:12.5px;color:#9a7438;letter-spacing:.5px;}
+  .sheet .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    font-family:inherit;cursor:pointer;text-decoration:none;border:none;
+    font-size:15px;font-weight:900;letter-spacing:1px;padding:13px 24px;border-radius:999px;
+    min-height:48px;
+  }
+  .btn.primary{
+    color:#6b3d05;background:linear-gradient(180deg,#ffe89a,#ffd24d 48%,#f6a91f);
+    border:2px solid #fff0c2;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 6px 0 #b96f12;
+  }
+  .btn.primary:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 #b96f12;}
+  .btn.ghost{color:#7a4a12;background:rgba(255,255,255,.7);border:2px solid rgba(150,96,20,.3);}
+  .btn.ghost:active{background:#fff;}
+
+  /* ===== 收尾 ===== */
+  .finale{
+    position:fixed;inset:0;z-index:23;display:none;align-items:center;justify-content:center;
+    background:rgba(20,12,3,.72);backdrop-filter:blur(3px);padding:20px;
+  }
+  .finale.on{display:flex;}
+  .finale .box{
+    width:min(560px,100%);background:linear-gradient(180deg,#fffaf0,#fbeac6);
+    border-radius:24px;border:2px solid #f2cf8d;padding:28px 26px;color:#5a3404;
+    box-shadow:0 26px 60px rgba(0,0,0,.5);text-align:center;
+  }
+  .finale .box .emoji{font-size:44px;}
+  .finale .box h2{font-size:22px;color:#8a5410;margin:10px 0 12px;letter-spacing:1px;}
+  .finale .box p{font-size:14.5px;line-height:1.9;color:#6d4a18;}
+  .finale .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px;}
+
+  /* 竖屏：抬高标题，避免和节点打架 */
+  @media (max-aspect-ratio:1/1){
+    .head{top:11%;}
+    .head p{font-size:12px;}
+    .sheet{max-height:82vh;}
+  }
+  /* 横屏矮屏 */
+  @media (orientation:landscape) and (max-height:560px){
+    .head{top:6%;}
+    .head h1{font-size:24px;}
+    .head p{display:none;}
+    .node{width:clamp(32px,5.6vmin,44px);height:clamp(32px,5.6vmin,44px);font-size:13px;}
+    .sheet{width:min(420px,54vw);right:0;left:auto;transform:translate(104%,0);bottom:0;border-radius:22px 0 0 22px;max-height:100vh;}
+    .sheet.on{transform:translate(0,0);}
+    .tip{font-size:11.5px;bottom:10px;}
+  }
+</style>
+<style id="embed-fix">
+  #miaoda-html-comment, iframe[title="评论"], #miaoda-html-header, .ccm-header-shell,
+  [class*="ccm-header-watermark"]{display:none !important;visibility:hidden !important;pointer-events:none !important;}
+  html,body{padding-top:0 !important;margin-top:0 !important;}
+  #nl-badge-frame, iframe[title="Powered by Netlify"]{pointer-events:none !important;}
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="veil"></div>
+
+  <div class="topbar">
+    <span class="brand">万绿果乡 · 多彩双江</span>
+    <a class="back" href="finish.html">← 返回结算</a>
+    <span class="counter" id="counter">已听 0 / 12</span>
+  </div>
+
+  <div class="head">
+    <h1>果园漫步</h1>
+    <p>点一点路边发光的果子，听听它们心里都在想什么</p>
+  </div>
+
+  <div class="stage" id="stage">
+    <svg class="path" id="pathSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path id="pathLine" d=""></path>
+    </svg>
+  </div>
+
+  <div class="tip" id="tip">每颗果子一句心愿 · 听完 12 句有彩蛋</div>
+
+  <div class="sheet-mask" id="mask"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="whoText">
+    <div class="handle"></div>
+    <span class="who" id="whoText">藤尖上的老三</span>
+    <div class="mark">“</div>
+    <div class="line" id="lineText"></div>
+    <div class="from" id="fromText"></div>
+    <div class="acts">
+      <button class="btn primary" type="button" id="nextBtn">再听一颗</button>
+      <button class="btn ghost" type="button" id="closeBtn">收起</button>
+    </div>
+  </div>
+
+  <div class="finale" id="finale">
+    <div class="box">
+      <div class="emoji">🌙</div>
+      <h2>十二个心愿，你都听完了</h2>
+      <p>
+        香香说：果子们的心愿都很小，不过是想被好好吃掉、被认真夸一句甜。<br/>
+        还剩一个心愿没写在架上——那是留给你的：<br/>
+        这片果园，永远给你留一颗最甜的。
+      </p>
+      <div class="acts">
+        <a class="btn primary" href="finish.html">回结算页看证书</a>
+        <a class="btn ghost" href="index.html">回到首页</a>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "passion_wishes_v1";
+
+  // 12 句心愿：x/y 是舞台百分比坐标，name 是果子自称，line 是心愿，from 是落款（仿名言/搞怪）
+  var WISHES = [
+    { x: 12, y: 80, name: "藤尖上的老三", line: "我思，故我酸。", from: "—— 仿笛卡尔，果园哲学家分会" },
+    { x: 38, y: 80, name: "路边那丛野生的", line: "我不是野，我是自由生长。", from: "—— 长在围栏外，也没打算道歉" },
+    { x: 64, y: 80, name: "长得有点歪的那颗", line: "不规则，是自然给我的个性签名。", from: "—— 拒绝被挑成标准圆形" },
+    { x: 88, y: 80, name: "浑身起皱的老先生", line: "别看我皱，汁水都存皱纹里了，这叫沉淀。", from: "—— 越皱越甜，人类不懂" },
+    { x: 88, y: 58, name: "被蚊子亲过一口的", line: "颜值有瑕，风味无损。", from: "—— 表皮的小斑点，是勋章不是缺点" },
+    { x: 62, y: 58, name: "挂在最高处的那颗", line: "我不是恐高，我是站得高、甜得远。", from: "—— 视野好，心态更好" },
+    { x: 36, y: 58, name: "掉地上又被捡回来的", line: "跌倒了不要紧，重要的是别烂在原地。", from: "—— 落地之后照样是好果子" },
+    { x: 12, y: 58, name: "果王（自称）", line: "给我一个支点，我能酸倒整片果园。", from: "—— 仿阿基米德，说完被隔壁瞪了一眼" },
+    { x: 12, y: 36, name: "最甜的那颗（也自称）", line: "我一定是整片果园最甜的——小声说，怕被隔壁听见。", from: "—— 自信与心虚各占一半" },
+    { x: 38, y: 36, name: "有点社交恐惧的", line: "我最大的愿望，是成为人类餐桌的常客，而不是冰箱角落里的化石。", from: "—— 请把我吃掉，别把我收藏" },
+    { x: 64, y: 36, name: "刚转色的小青", line: "别催，甜要一点点来，急了只剩酸。", from: "—— 还在努力，谢绝提前评价" },
+    { x: 88, y: 36, name: "榨汁机旁的哲学家", line: "不要温和地走进那个榨汁机。", from: "—— 仿狄兰·托马斯，但最后还是进去了" }
+  ];
+
+  function readSet(){
+    try{
+      var a = JSON.parse(localStorage.getItem(KEY));
+      return Array.isArray(a) ? a : [];
+    }catch(e){ return []; }
+  }
+  function saveSet(a){ try{ localStorage.setItem(KEY, JSON.stringify(a)); }catch(e){} }
+
+  var heard = readSet();
+  var stage = document.getElementById("stage");
+  var counter = document.getElementById("counter");
+  var mask = document.getElementById("mask");
+  var sheet = document.getElementById("sheet");
+  var finale = document.getElementById("finale");
+  var tip = document.getElementById("tip");
+  var current = -1;
+
+  // 依坐标生成一条穿行曲线（相邻点用二次曲线连接，视觉上像小路）
+  function buildPath(){
+    var pts = WISHES.map(function(w){ return [w.x, w.y]; });
+    var d = "M " + pts[0][0] + " " + pts[0][1];
+    for(var i=1;i<pts.length;i++){
+      var p0 = pts[i-1], p1 = pts[i];
+      var mx = (p0[0]+p1[0])/2, my = (p0[1]+p1[1])/2;
+      d += " Q " + p0[0] + " " + p0[1] + " " + mx + " " + my;
+      d += " Q " + mx + " " + my + " " + p1[0] + " " + p1[1];
+    }
+    document.getElementById("pathLine").setAttribute("d", d);
+  }
+
+  function renderCounter(){
+    var n = heard.length;
+    counter.textContent = "已听 " + n + " / " + WISHES.length;
+    if(n >= WISHES.length){
+      tip.textContent = "全部听完了，点右上角或者刷新看看彩蛋";
+      setTimeout(function(){ finale.classList.add("on"); }, 480);
+    }
+  }
+
+  function build(){
+    buildPath();
+    WISHES.forEach(function(w, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "node" + (heard.indexOf(i) >= 0 ? " done" : "");
+      b.style.left = w.x + "%";
+      b.style.top = w.y + "%";
+      b.setAttribute("aria-label", "第" + (i+1) + "颗果子：" + w.name);
+      b.innerHTML = '<span>' + (i+1) + '</span><i class="dot"></i>';
+      b.addEventListener("click", function(){ open(i); });
+      stage.appendChild(b);
+    });
+    renderCounter();
+  }
+
+  function open(i){
+    current = i;
+    var w = WISHES[i];
+    document.getElementById("whoText").textContent = w.name;
+    document.getElementById("lineText").textContent = w.line;
+    document.getElementById("fromText").textContent = w.from;
+    if(heard.indexOf(i) < 0){ heard.push(i); saveSet(heard); }
+    var nodes = stage.querySelectorAll(".node");
+    if(nodes[i]) nodes[i].classList.add("done");
+    renderCounter();
+    mask.classList.add("on");
+    sheet.classList.add("on");
+  }
+
+  function close(){
+    mask.classList.remove("on");
+    sheet.classList.remove("on");
+  }
+
+  function goNext(){
+    var rest = [];
+    for(var i=0;i<WISHES.length;i++){ if(heard.indexOf(i) < 0) rest.push(i); }
+    if(!rest.length){ close(); finale.classList.add("on"); return; }
+    open(rest[Math.floor(Math.random()*rest.length)]);
+  }
+
+  mask.addEventListener("click", close);
+  document.getElementById("closeBtn").addEventListener("click", close);
+  document.getElementById("nextBtn").addEventListener("click", goNext);
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ close(); finale.classList.remove("on"); } });
+  finale.addEventListener("click", function(e){ if(e.target === finale) finale.classList.remove("on"); });
+
+  build();
+})();
+</script>
+</body>
+</html>
