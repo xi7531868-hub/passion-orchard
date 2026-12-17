@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>欢迎来到百香果园 · 双江黄金百香果</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    color:#fff8e8; overflow:hidden;
+  }
+  .stage{
+    position:fixed; inset:0;
+    background:url("assets/bg/orchard.jpg") center center / cover no-repeat;
+    display:flex; align-items:center; justify-content:center;
+  }
+  /* 暖色电影遮罩：中部偏下加深，保证标题与按钮可读 */
+  .veil{
+    position:absolute; inset:0;
+    background:
+      linear-gradient(180deg, rgba(58,38,12,.28) 0%, rgba(58,38,12,.08) 34%, rgba(58,38,12,.42) 68%, rgba(40,26,8,.72) 100%),
+      radial-gradient(900px 520px at 50% 62%, rgba(70,44,12,.34), rgba(70,44,12,0) 70%);
+  }
+  .content{
+    position:relative; z-index:2; text-align:center;
+    width:min(92vw,760px); padding:24px;
+    transform:translateY(2vh);
+    animation:rise 1s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(2vh);}}
+
+  .region{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:14px; font-weight:700; letter-spacing:3px;
+    color:#ffe9bd; background:rgba(74,48,16,.42);
+    border:1px solid rgba(255,224,160,.55);
+    padding:7px 18px; border-radius:999px;
+    backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+    text-shadow:0 1px 4px rgba(0,0,0,.35);
+  }
+  .region::before{content:"";width:8px;height:8px;border-radius:50%;background:#ffd45e;box-shadow:0 0 10px #ffd45e;}
+
+  h1{
+    margin:22px 0 10px;
+    font-size:clamp(52px,9vw,104px);
+    font-weight:900; line-height:1.05; letter-spacing:6px;
+    background:linear-gradient(180deg,#fff6d8 0%,#ffe08a 45%,#ffb62e 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 4px 0 #8a4e10) drop-shadow(0 10px 26px rgba(60,34,6,.55));
+  }
+  .subtitle{
+    font-size:clamp(15px,2.2vw,19px); font-weight:500; letter-spacing:2px;
+    color:#fff3d6; text-shadow:0 2px 10px rgba(40,24,6,.8);
+  }
+  .subtitle b{color:#ffd45e;font-weight:900;}
+
+  .enter{
+    margin-top:40px; display:inline-block; text-decoration:none;
+    position:relative;
+  }
+  .enter .btn{
+    font-family:inherit; cursor:pointer; border:none;
+    font-size:clamp(19px,2.6vw,25px); font-weight:900; letter-spacing:3px;
+    color:#6b3d05;
+    padding:19px 54px; border-radius:999px;
+    background:linear-gradient(180deg,#ffe89a 0%,#ffd24d 48%,#f6a91f 100%);
+    box-shadow:
+      inset 0 3px 0 rgba(255,255,255,.75),
+      inset 0 -5px 0 rgba(176,104,10,.45),
+      0 12px 0 #b96f12,
+      0 22px 38px rgba(40,24,6,.5);
+    transition:transform .12s ease, box-shadow .12s ease, filter .2s ease;
+    animation:breathe 2.4s ease-in-out infinite;
+  }
+  @keyframes breathe{
+    0%,100%{filter:brightness(1);}
+    50%{filter:brightness(1.07);}
+  }
+  .enter:hover .btn{
+    transform:translateY(-3px);
+    box-shadow:
+      inset 0 3px 0 rgba(255,255,255,.8),
+      inset 0 -5px 0 rgba(176,104,10,.45),
+      0 15px 0 #b96f12,
+      0 28px 46px rgba(40,24,6,.55);
+  }
+  .enter:active .btn{
+    transform:translateY(7px);
+    box-shadow:
+      inset 0 3px 0 rgba(255,255,255,.7),
+      inset 0 -4px 0 rgba(176,104,10,.45),
+      0 5px 0 #b96f12,
+      0 12px 24px rgba(40,24,6,.5);
+    animation:none;
+  }
+
+  .subenter{margin-top:20px;}
+  .subenter a{
+    display:inline-block; text-decoration:none;
+    font-size:15px; font-weight:800; letter-spacing:2px; color:#ffe9bd;
+    padding:11px 28px; border-radius:999px;
+    background:rgba(74,48,16,.4); border:1.5px solid rgba(255,224,160,.5);
+    backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+    transition:background .15s, transform .12s, border-color .15s;
+  }
+  .subenter a:hover{
+    background:rgba(120,78,22,.62); border-color:#ffd45e; transform:translateY(-2px);
+  }
+
+  .tips{
+    margin-top:40px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;
+  }
+  .tip{
+    font-size:13.5px; font-weight:700; letter-spacing:1px; color:#fdeccb;
+    background:rgba(64,42,14,.4); border:1px solid rgba(255,224,160,.32);
+    padding:9px 16px; border-radius:14px;
+    backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+    text-shadow:0 1px 4px rgba(0,0,0,.4);
+  }
+  .tip span{color:#ffd45e;margin-right:6px;}
+
+  .foot{
+    position:absolute; bottom:14px; left:0; right:0; z-index:2; text-align:center;
+    font-size:12px; letter-spacing:1px; color:rgba(255,240,214,.72);
+    text-shadow:0 1px 4px rgba(0,0,0,.6);
+  }
+
+  @media (max-width:600px){
+    h1{letter-spacing:3px;}
+    .enter .btn{padding:17px 40px; letter-spacing:2px;}
+    .tips{margin-top:34px;}
+    .tip{font-size:12.5px;}
+  }
+</style>
+<style id="embed-fix">
+  /* 平台注入的浮层会盖住整屏并吃掉点击：隐藏评论 iframe 与顶部工具条，保证按钮可点 */
+  #miaoda-html-comment, iframe[title="评论"], #miaoda-html-header, .ccm-header-shell,
+  [class*="ccm-header-watermark"]{display:none !important; visibility:hidden !important; pointer-events:none !important;}
+  html, body{padding-top:0 !important; margin-top:0 !important;}
+  /* Netlify 免费版右下角徽章 iframe 会吃掉那一块的点击：保留显示但不拦点击 */
+  #nl-badge-frame, iframe[title="Powered by Netlify"]{pointer-events:none !important;}
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="veil"></div>
+    <main class="content">
+      <div class="region">万绿果乡 · 多彩双江</div>
+      <h1>黄金百香果园</h1>
+      <p class="subtitle">和百香果少女一起，认识 <b>钦蜜 9 号</b>，调配专属百香果美食</p>
+
+      <a class="enter" href="game.html" aria-label="欢迎来到百香果园">
+        <button class="btn" type="button">欢迎来到百香果园</button>
+      </a>
+    </main>
+    <div class="foot">广东河源 · 东源双江镇寨子村 ｜ 乡村文创互动演示</div>
+  </div>
+<script src="assets/bgm.js"></script>
+</body>
+</html>
