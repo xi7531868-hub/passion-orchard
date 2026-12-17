@@ -1,0 +1,15 @@
+黄金百香果园 · 网页版
+
+主地址（无平台水印，发给老师用这个）：
+https://dashing-faloodeh-e286a6.netlify.app/
+
+页面：
+  首页      https://dashing-faloodeh-e286a6.netlify.app/
+  初见剧情  https://dashing-faloodeh-e286a6.netlify.app/game.html
+  小厨房    https://dashing-faloodeh-e286a6.netlify.app/kitchen.html
+  结算页    https://dashing-faloodeh-e286a6.netlify.app/finish.html
+
+备用地址（豆包平台，右下角带平台字样）：
+https://4mqh207jdyzgn.doubao.link/app/app_17m587r6dnb
+
+手机浏览器或微信扫一扫二维码即可打开，电脑也能直接访问。
