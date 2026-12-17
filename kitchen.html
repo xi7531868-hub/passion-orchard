@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>香香的百香果调配小厨房</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    color:#fff8e8; overflow:hidden; user-select:none;
+  }
+  .bg{
+    position:fixed; inset:0; z-index:0;
+    background:url("assets/bg/kitchen.jpg") center center / cover no-repeat;
+    transform:scale(1.04);
+  }
+  .veil{
+    position:fixed; inset:0; z-index:1;
+    background:
+      linear-gradient(180deg, rgba(58,38,12,.34) 0%, rgba(58,38,12,.06) 30%, rgba(46,29,8,.30) 58%, rgba(38,24,7,.80) 100%),
+      radial-gradient(1000px 560px at 62% 78%, rgba(70,44,12,.18), rgba(70,44,12,0) 70%);
+  }
+  .topbar{position:fixed; top:18px; left:26px; z-index:5; display:flex; align-items:center; gap:14px;}
+  .brand{
+    font-size:14px; font-weight:900; letter-spacing:3px; color:#ffe9bd;
+    background:rgba(74,48,16,.42); border:1px solid rgba(255,224,160,.5);
+    padding:7px 16px; border-radius:999px; text-shadow:0 1px 4px rgba(0,0,0,.35);
+  }
+  .back{
+    font-size:13px; font-weight:700; color:#ffe9bd; text-decoration:none;
+    background:rgba(74,48,16,.36); border:1px solid rgba(255,224,160,.4);
+    padding:7px 14px; border-radius:999px; transition:background .15s;
+  }
+  .back:hover{background:rgba(120,78,22,.6);}
+
+  .girl-wrap{
+    position:fixed; left:max(14px,2.4vw); bottom:14px; z-index:5;
+    height:min(60vh,580px); pointer-events:none; display:flex; align-items:flex-end;
+  }
+  #girl{
+    height:100%; width:auto; max-width:30vw; object-fit:contain;
+    filter:drop-shadow(0 18px 30px rgba(30,18,4,.45));
+    animation:girlFloat 4.5s ease-in-out infinite;
+  }
+  @keyframes girlFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+
+  .panel{
+    position:fixed; z-index:4; left:50%; bottom:20px; transform:translateX(-50%);
+    width:min(1200px,96vw); height:min(62vh,580px); min-height:470px;
+    background:linear-gradient(180deg, rgba(54,36,14,.90), rgba(40,26,9,.95));
+    border:2px solid rgba(255,214,120,.55); border-radius:26px;
+    box-shadow:0 24px 60px rgba(24,14,3,.55), inset 0 2px 0 rgba(255,255,255,.14);
+    padding:18px 30px 20px 236px; display:flex; flex-direction:column;
+  }
+  .plate{
+    align-self:flex-start; width:fit-content;
+    font-size:15px; font-weight:900; letter-spacing:2px; color:#6b3d05;
+    background:linear-gradient(180deg,#ffe89a,#ffc94d);
+    border:2px solid #fff0c2; border-radius:12px;
+    padding:3px 16px; margin-bottom:8px; box-shadow:0 4px 10px rgba(0,0,0,.3);
+  }
+  .view{flex:1; min-height:0; display:flex; flex-direction:column;}
+  .view[hidden]{display:none !important;}
+  .q{font-size:clamp(15px,1.7vw,18px); font-weight:700; color:#fff1cf; margin-bottom:10px; text-shadow:0 1px 4px rgba(0,0,0,.4);}
+  .q b{color:#ffd45e;}
+
+  /* 分类页 */
+  .tabs{display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;}
+  .tab{
+    font-family:inherit; cursor:pointer; font-size:14px; font-weight:900; letter-spacing:1px;
+    color:#ffe9bd; background:rgba(255,255,255,.07); border:2px solid rgba(255,224,160,.3);
+    padding:7px 18px; border-radius:999px; transition:all .15s;
+  }
+  .tab:hover{background:rgba(255,224,160,.16);}
+  .tab.on{color:#6b3d05; background:linear-gradient(180deg,#ffe89a,#ffc94d); border-color:#fff0c2;}
+  .grid{
+    flex:1; min-height:0; overflow-y:auto; padding-right:6px;
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr));
+    grid-auto-rows:96px; gap:10px; align-content:start;
+  }
+  .dish{
+    position:relative; font-family:inherit; cursor:pointer; text-align:left;
+    display:flex; flex-direction:column; justify-content:center; gap:5px;
+    background:linear-gradient(180deg, rgba(255,244,214,.12), rgba(255,224,160,.06));
+    border:2px solid rgba(255,224,160,.26); border-radius:16px; color:#fff4da;
+    padding:10px 13px; transition:transform .12s, border-color .15s, background .15s;
+  }
+  .dish:hover{transform:translateY(-2px); border-color:rgba(255,214,120,.75); background:rgba(255,224,160,.16);}
+  .dish .row1{display:flex; align-items:center; gap:8px;}
+  .dish .ico{font-size:25px; line-height:1; filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));}
+  .dish .nm{font-size:14.5px; font-weight:900; line-height:1.25;}
+  .dish .meta{font-size:11.5px; font-weight:700; color:rgba(255,238,200,.66);}
+  .tag-pill{
+    position:absolute; top:7px; right:9px; font-size:10px; font-weight:900; padding:2px 7px; border-radius:99px;
+  }
+  .tag-safe{background:rgba(120,200,130,.25); color:#bff0c8; border:1px solid rgba(150,230,160,.4);}
+  .tag-creative{background:rgba(120,170,255,.22); color:#cfe2ff; border:1px solid rgba(150,190,255,.4);}
+  .tag-weird{background:rgba(255,140,120,.22); color:#ffd2c8; border:1px solid rgba(255,160,140,.42);}
+  .menu-actions{margin-top:12px; display:flex; align-items:center; gap:12px;}
+  .tip-line{margin-right:auto; font-size:13px; color:rgba(255,238,200,.72); font-weight:600;}
+
+  .btn{
+    font-family:inherit; cursor:pointer; border:none; border-radius:999px;
+    font-size:15px; font-weight:900; letter-spacing:2px; padding:11px 26px;
+    color:#ffe9bd; background:rgba(255,255,255,.08);
+    border:2px solid rgba(255,224,160,.35); transition:transform .12s, filter .15s, background .15s;
+  }
+  .btn:hover{background:rgba(255,255,255,.14);}
+  .btn:active{transform:translateY(2px);}
+  .btn.primary{
+    color:#6b3d05;
+    background:linear-gradient(180deg,#ffe89a 0%,#ffd24d 48%,#f6a91f 100%);
+    border-color:#fff0c2;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.7), 0 7px 0 #b96f12, 0 13px 22px rgba(0,0,0,.35);
+  }
+  .btn.primary:hover{filter:brightness(1.06);}
+  .btn.primary:active{box-shadow:inset 0 2px 0 rgba(255,255,255,.7), 0 3px 0 #b96f12;}
+  .btn:disabled{opacity:.45; cursor:not-allowed; box-shadow:none; transform:none;}
+  a.btn.as-link{text-decoration:none; display:inline-flex; align-items:center; justify-content:center;}
+
+  /* 制作步骤 */
+  #cookView{gap:8px;}
+  .step-head{display:flex; align-items:center; gap:14px;}
+  .step-title{font-size:16px; font-weight:900; color:#ffe08a;}
+  .step-dots{display:flex; gap:7px;}
+  .step-dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,224,160,.25); transition:all .2s;}
+  .step-dots i.on{background:#ffd45e; box-shadow:0 0 10px #ffd45e;}
+  .step-dots i.done{background:#9be7a8;}
+  .cook-main{flex:1; min-height:0; display:flex; align-items:center; gap:26px;}
+  .stage{position:relative; flex:0 0 200px; height:100%; display:flex; align-items:center; justify-content:center;}
+  .pot{position:relative; font-size:96px; line-height:1; filter:drop-shadow(0 14px 20px rgba(0,0,0,.4));}
+  .act{display:inline-block; transform-origin:50% 90%;}
+  .act.chop{animation:chop .42s ease-in-out infinite;}
+  .act.stir{animation:spin 1.1s linear infinite;}
+  .act.shake{animation:shake .5s ease-in-out infinite;}
+  .act.heat{animation:bounce .7s ease-in-out infinite;}
+  .act.bake{animation:rise 1.4s ease-in-out infinite;}
+  @keyframes chop{0%,100%{transform:translateY(-16px) rotate(-20deg);}50%{transform:translateY(12px) rotate(10deg);}}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @keyframes shake{0%,100%{transform:rotate(-14deg) translateX(-4px);}50%{transform:rotate(14deg) translateX(4px);}}
+  @keyframes bounce{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-12px) scale(1.06);}}
+  @keyframes rise{0%,100%{transform:translateY(6px) scale(.96);}50%{transform:translateY(-8px) scale(1.05);}}
+  .steam{position:absolute; top:-24px; left:50%; font-size:24px; opacity:0;}
+  .pot.hot .steam.s1{animation:steam 1.8s ease-out infinite;}
+  .pot.hot .steam.s2{animation:steam 1.8s ease-out .6s infinite;}
+  .pot.hot .steam.s3{animation:steam 1.8s ease-out 1.2s infinite;}
+  @keyframes steam{0%{opacity:0; transform:translateY(8px) scale(.7);}35%{opacity:.85;}100%{opacity:0; transform:translateY(-26px) scale(1.25);}}
+  .fly{font-size:30px; position:absolute; opacity:0; pointer-events:none;}
+  @keyframes flyIn{
+    0%{opacity:0; transform:translate(140px,-70px) scale(.5) rotate(0);}
+    25%{opacity:1;} 80%{opacity:1;}
+    100%{opacity:0; transform:translate(0,6px) scale(1) rotate(220deg);}
+  }
+  .cup{
+    flex:0 0 74px; width:74px; height:132px; align-self:center;
+    border:3px solid rgba(255,255,255,.55); border-top:none; border-radius:0 0 20px 20px;
+    background:rgba(255,255,255,.08); overflow:hidden;
+    display:flex; flex-direction:column-reverse; box-shadow:inset 0 0 14px rgba(0,0,0,.25);
+  }
+  .cup .layer{width:100%; height:0; transition:height .55s cubic-bezier(.2,.8,.2,1);}
+
+  .ctrl{flex:1; min-width:0; display:flex; flex-direction:column; gap:10px;}
+  .cook-say{
+    min-height:52px; max-height:74px; overflow-y:auto;
+    font-size:clamp(14px,1.55vw,16.5px); line-height:1.6; font-weight:600; color:#fff3da;
+    background:rgba(0,0,0,.20); border:1px solid rgba(255,224,160,.18); border-radius:14px;
+    padding:9px 14px;
+  }
+  .cook-say .good{color:#9be7a8; font-weight:900;}
+  .cook-say .warn{color:#ffd45e; font-weight:900;}
+  .cook-say .bad{color:#ff9d8a; font-weight:900;}
+  .amt-box{background:rgba(255,255,255,.06); border:1px solid rgba(255,224,160,.2); border-radius:16px; padding:12px 16px;}
+  .amt-name{display:flex; align-items:baseline; gap:10px; font-size:16px; font-weight:900; margin-bottom:8px;}
+  .amt-name .val{margin-left:auto; color:#ffd45e; font-size:18px;}
+  .amt-name .recipe{font-size:12px; font-weight:700; color:rgba(255,238,200,.6);}
+  input[type=range]{
+    width:100%; height:10px; -webkit-appearance:none; appearance:none; border-radius:99px;
+    background:linear-gradient(90deg,#f6a91f var(--fill,0%), rgba(255,255,255,.14) var(--fill,0%));
+    outline:none; cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:24px; height:24px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff3c4,#ffc94d 70%,#f09318);
+    border:2px solid #fff0c2; box-shadow:0 3px 8px rgba(0,0,0,.4); cursor:grab;
+  }
+  input[type=range]:disabled{opacity:.55; cursor:default;}
+  .scale{display:flex; justify-content:space-between; font-size:11.5px; color:rgba(255,238,200,.55); margin-top:6px; font-weight:700;}
+  .step-foot{display:flex; align-items:center; gap:12px; margin-top:2px;}
+  .step-score{font-size:14px; font-weight:900; color:#9be7a8; min-height:20px;}
+  .step-foot .btn{margin-left:auto;}
+
+  /* 火候时机条 */
+  .heat-box{background:rgba(255,255,255,.06); border:1px solid rgba(255,224,160,.2); border-radius:16px; padding:16px;}
+  .heat-label{font-size:15px; font-weight:900; margin-bottom:12px; color:#ffe08a;}
+  .timing{position:relative; height:18px; border-radius:99px; background:rgba(255,255,255,.14); overflow:visible;}
+  .timing .zone{position:absolute; top:0; bottom:0; left:36%; width:28%; border-radius:99px;
+    background:linear-gradient(90deg,#5fc987,#9be7a8); box-shadow:0 0 14px rgba(120,230,150,.5);}
+  .timing .needle{position:absolute; top:-5px; bottom:-5px; width:5px; left:0; border-radius:4px;
+    background:#fff; box-shadow:0 0 8px rgba(255,255,255,.9);}
+  .heat-hint{font-size:12.5px; color:rgba(255,238,200,.66); margin-top:10px; font-weight:600;}
+
+  /* 结果 */
+  #resultView{gap:9px;}
+  .r-head{display:flex; align-items:center; gap:18px;}
+  .r-name{font-size:clamp(20px,2.5vw,27px); font-weight:900; color:#ffe08a; text-shadow:0 2px 8px rgba(0,0,0,.5);}
+  .r-grade{
+    margin-left:auto; flex:none; width:62px;height:62px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center; font-size:32px;font-weight:900;color:#6b3d05;
+    background:radial-gradient(circle at 35% 30%,#fff3c4,#ffc94d 70%,#f09318);
+    border:3px solid #fff0c2; box-shadow:0 8px 20px rgba(0,0,0,.4);
+  }
+  .r-grade.S{box-shadow:0 0 26px rgba(255,212,94,.85), 0 8px 20px rgba(0,0,0,.4);}
+  .bars{display:grid; grid-template-columns:repeat(5,1fr); gap:12px;}
+  .bar{font-size:12.5px; color:#f6e6c4; font-weight:700;}
+  .bar .lab{display:flex; justify-content:space-between; margin-bottom:4px;}
+  .bar .track{height:9px; border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden;}
+  .bar .fill{height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#ffb62e,#ffe08a); transition:width .8s cubic-bezier(.2,.8,.2,1);}
+  .r-text{
+    flex:1; min-height:0; overflow-y:auto;
+    font-size:clamp(14px,1.6vw,16.5px); line-height:1.72; color:#fff3da;
+    background:rgba(0,0,0,.18); border:1px solid rgba(255,224,160,.18); border-radius:16px; padding:11px 16px;
+  }
+  .r-text .hl{color:#ffd45e; font-weight:900;}
+  .r-text .rev{color:#9be7a8; font-weight:700;}
+  #resultView .actions{margin-top:2px; display:flex; gap:12px; justify-content:flex-end;}
+
+  .skip{position:fixed; right:34px; bottom:calc(62vh + 24px); z-index:6; font-size:12.5px; color:rgba(255,238,200,.6); opacity:0; transition:opacity .2s;}
+  .skip.show{opacity:1;}
+
+  @media (max-width:960px){
+    .girl-wrap{height:32vh; opacity:.9; bottom:8px;}
+    #girl{max-width:42vw;}
+    .panel{padding:13px 15px 15px; height:66vh; min-height:440px;}
+    .bars{grid-template-columns:repeat(2,1fr);}
+    .stage{flex-basis:130px;}
+    .cup{display:none;}
+    .skip{bottom:calc(66vh + 18px);}
+  }
+
+  /* 手机端：隐藏角色立绘，避免遮挡菜谱卡片，保证整屏可点 */
+  @media (max-width:680px){
+    .girl-wrap{display:none;}
+    .panel{height:78vh; min-height:0;}
+    .skip{bottom:calc(78vh + 14px);}
+    /* 底部一行在窄屏竖排，按钮整行，说明文字不再被压到按钮底下 */
+    .menu-actions{flex-direction:column; align-items:stretch; gap:8px;}
+    .menu-actions .tip-line{margin:0; font-size:12px; line-height:1.5;}
+    .menu-actions .btn{width:100%;}
+    .tabs{gap:8px;}
+    .tab{padding:6px 14px; font-size:13px;}
+    .grid{grid-auto-rows:92px;}
+    .dish{padding:9px 11px; -webkit-tap-highlight-color:transparent;}
+  }
+
+  /* 手机横屏：立绘隐藏，面板吃满屏高，卡片两列排布，按钮拉到 38px 以上好点 */
+  @media (orientation:landscape) and (max-height:560px){
+    body{overflow:hidden;}
+    .girl-wrap{display:none;}
+    .topbar{height:42px; padding:0 12px;}
+    .brand{font-size:13px; padding:5px 12px;}
+    .back{font-size:12px; padding:5px 11px;}
+    .panel{
+      left:6px; right:6px; bottom:6px; transform:none; width:auto;
+      height:calc(100svh - 54px); min-height:0; border-radius:16px;
+      padding:9px 12px 10px;
+    }
+    .plate{font-size:12px; padding:2px 12px; margin-bottom:6px;}
+    .q{font-size:13px; margin-bottom:7px; line-height:1.5;}
+    .tabs{gap:6px; margin-bottom:8px;}
+    .tab{font-size:11.5px; padding:4px 11px;}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr)); grid-auto-rows:80px; gap:7px;}
+    .dish{border-radius:12px; padding:7px 9px;}
+    .dish .ico{font-size:19px;}
+    .dish .nm{font-size:12.5px;}
+    .dish .meta{font-size:10.5px;}
+    .tag-pill{font-size:9px; top:5px; right:6px; padding:1px 5px;}
+    .menu-actions{margin-top:7px;}
+    .menu-actions .btn,.btn{font-size:13px; padding:8px 18px;}
+    .skip{bottom:calc(100svh - 52px); right:14px;}
+  }
+</style>
+<style id="embed-fix">
+  /* 平台注入的浮层会盖住整屏并吃掉点击：隐藏评论 iframe 与顶部工具条，保证按钮可点 */
+  #miaoda-html-comment, iframe[title="评论"], #miaoda-html-header, .ccm-header-shell,
+  [class*="ccm-header-watermark"]{display:none !important; visibility:hidden !important; pointer-events:none !important;}
+  html, body{padding-top:0 !important; margin-top:0 !important;}
+  /* Netlify 免费版右下角徽章 iframe 会吃掉那一块的点击：保留显示但不拦点击 */
+  #nl-badge-frame, iframe[title="Powered by Netlify"]{pointer-events:none !important;}
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="veil"></div>
+
+  <div class="topbar">
+    <span class="brand">香香的调配小厨房</span>
+    <a class="back" href="game.html">← 回到果园</a>
+  </div>
+
+  <div class="girl-wrap">
+    <img id="girl" src="assets/expressions/happy_closed.webp" alt="香香" draggable="false" />
+  </div>
+
+  <section class="panel">
+    <span class="plate">香香</span>
+
+    <!-- 选菜谱 -->
+    <div class="view" id="menuView">
+      <div class="q">今天想做点什么？每道菜有 <b>3～5 个步骤</b>，控制好<b>配比和火候</b>，香香会一步步帮你打分～</div>
+      <div class="tabs" id="tabs">
+        <button class="tab on" type="button" data-cat="all">全部</button>
+        <button class="tab" type="button" data-cat="0">🍯 常见稳妥</button>
+        <button class="tab" type="button" data-cat="1">✨ 创意加工</button>
+        <button class="tab" type="button" data-cat="2">🌶️ 搞怪反差</button>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="menu-actions">
+        <span class="tip-line" id="menuTip">所有做法都以黄金百香果为主角哦。</span>
+        <button class="btn primary" id="randomBtn" type="button">🎲 随机来一道</button>
+      </div>
+    </div>
+
+    <!-- 制作步骤 -->
+    <div class="view" id="cookView" hidden>
+      <div class="step-head">
+        <span class="step-title" id="stepTitle">百香果蜂蜜水 · 第 1 步</span>
+        <div class="step-dots" id="dots"></div>
+      </div>
+      <div class="cook-main">
+        <div class="stage">
+          <div class="pot" id="potBox">
+            <span class="steam s1">♨</span><span class="steam s2">♨</span><span class="steam s3">♨</span>
+            <span class="act stir" id="actionEmoji">🥄</span>
+          </div>
+        </div>
+        <div class="cup" id="cup" title="配比量杯"></div>
+        <div class="ctrl">
+          <div class="cook-say" id="cookSay">先把百香果对半切开，挖出金黄的果肉吧～</div>
+          <div id="control"></div>
+          <div class="step-foot">
+            <span class="step-score" id="stepScore"></span>
+            <button class="btn primary" id="mainBtn" type="button">加入</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 结果 -->
+    <div class="view" id="resultView" hidden>
+      <div class="r-head">
+        <div class="r-name" id="rName">黄金百香果特调</div>
+        <div class="r-grade" id="rGrade">A</div>
+      </div>
+      <div class="bars" id="rBars"></div>
+      <div class="r-text" id="rText"></div>
+      <div class="actions">
+        <button class="btn" id="again" type="button">再做一道</button>
+        <a class="btn primary as-link" href="finish.html">完成果园之旅 · 领伴手礼 🎁</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="skip" id="skipHint">点击文字可跳过 ▾</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========================================================
+     菜谱数据
+     食材简写: [图标, 名称, 建议量, 单位, 分层颜色]
+     cat: 0 稳妥 / 1 创意 / 2 搞怪
+     tpl: drink 饮品 / blend 搅打 / jam 熬酱 / bake 烘烤 / savory 凉拌热菜
+     rev: 看似黑暗其实合理的反转(酸嘢/酱油/蒜香)
+     wild: 个性强烈的真·脑洞; redeem: 调和得当可“苦尽甘来”
+     ck: 工具动画 shake/stir/heat/bake/chop
+  ========================================================= */
+  var P = function(a, w){
+    if(!a) return null;
+    return {kind:"amt", e:a[0], n:a[1], v:a[2], u:a[3]||"份",
+            color:a[4]||"#ffd45e", tol:0.6, w:w||1};
+  };
+  var COOK = function(ck, label){ return {kind:"cook", ck:ck, label:label}; };
+
+  var R = [
+    /* ---------- 常见稳妥 ---------- */
+    {n:"百香果蜂蜜水", e:"🍯", cat:0, tpl:"drink",
+      l:["🫖","温水",3,"份","#9fd8ff"], s:["🍯","蜂蜜",2,"勺","#f0b429"], a:["🍋","柠檬汁",0.5,"勺","#ffe08a"],
+      ck:"stir", cl:"搅拌均匀", tip:"水温别太烫，会烫坏果香和蜂蜜。"},
+    {n:"百香果柠檬气泡水", e:"🫧", cat:0, tpl:"drink",
+      l:["🫧","气泡水",3,"份","#bfe9ff"], a:["🍋","柠檬片",2,"片","#ffe08a"], s:["🍯","蜂蜜",1,"勺","#f0b429"],
+      x:["🧊","冰块",1,"杯","#dff3ff"], ck:"shake", cl:"轻轻摇匀", tip:"气泡水最后放，气才足。"},
+    {n:"百香果果酱", e:"🍯", cat:0, tpl:"jam",
+      s:["🍬","冰糖",2.5,"勺","#ffd98a"], a:["🍋","柠檬汁",0.5,"勺","#ffe08a"],
+      ck:"heat", cl:"小火慢熬收汁", tip:"熬到浓稠挂勺，冷却后会更稠。"},
+    {n:"百香果酸奶", e:"🥛", cat:0, tpl:"blend",
+      y:["🥛","原味酸奶",3,"份","#f3f6ff"], s:["🍯","蜂蜜",1,"勺","#f0b429"],
+      ck:"stir", cl:"翻拌均匀", tip:"酸奶浓稠一点更好吃。"},
+    {n:"百香果奶昔", e:"🥤", cat:0, tpl:"blend",
+      y:["🥛","牛奶",2,"份","#f3f6ff"], x:["🥭","芒果块",1.5,"勺","#ffb13d"], s:["🍯","蜂蜜",1,"勺","#f0b429"],
+      ck:"shake", cl:"搅打至顺滑", tip:"芒果和百香果是热带老搭档。"},
+    {n:"百香果布丁", e:"🍮", cat:0, tpl:"bake",
+      m:["🥚","蛋奶液",3,"份","#ffe6b0"], s:["🍬","糖",1.2,"勺","#ffd98a"],
+      ck:"bake", cl:"冷藏 / 低温烤熟", tip:"过筛后口感更嫩滑。"},
+    {n:"百香果果冻", e:"🍮", cat:0, tpl:"bake",
+      m:["💧","白凉粉液",3,"份","#dff3ff"], s:["🍯","蜂蜜",1.2,"勺","#f0b429"],
+      ck:"bake", cl:"冷藏至 Q 弹成型", tip:"凉粉比例要按说明，才会成型。"},
+    {n:"百香果慕斯", e:"🍰", cat:0, tpl:"bake",
+      m:["🍦","慕斯糊",3,"份","#ffe9c7"], s:["🍯","果茸甜味",1.5,"勺","#f0b429"],
+      ck:"bake", cl:"冷藏定型", tip:"冷藏足够时间才会成型。"},
+    {n:"百香果冰淇淋", e:"🍨", cat:0, tpl:"bake",
+      m:["🍦","奶油基底",3,"份","#fff1d6"], s:["🍯","蜂蜜",1.5,"勺","#f0b429"],
+      ck:"bake", cl:"冷冻并搅拌", tip:"每隔一段时间搅一次，冰碴更少。"},
+    {n:"百香果戚风蛋糕", e:"🧁", cat:0, tpl:"bake",
+      m:["🍰","蛋糕糊",3,"份","#ffdca8"], s:["🍬","糖",1.5,"勺","#ffd98a"],
+      ck:"bake", cl:"送进烤箱", tip:"果香要浓，果肉可以稍微多一点。"},
+    {n:"百香果蛋挞", e:"🥧", cat:0, tpl:"bake",
+      m:["🥚","蛋挞液",3,"份","#ffe6b0"], s:["🍬","糖",1,"勺","#ffd98a"],
+      ck:"bake", cl:"烤到表面焦斑", tip:"百香果粒撒在挞液上再烤。"},
+    {n:"百香果鸡爪", e:"🍗", cat:0, tpl:"savory", hot:false,
+      m:["🍗","鸡爪",3,"只","#e8b07a"], a:["🍋","柠檬汁",1.5,"勺","#ffe08a"], x:["🌶️","小米辣",0.5,"勺","#ff7a5c"],
+      ck:"chop", cl:"拌匀后冷藏腌制", tip:"冷藏腌够时间更入味。"},
+    {n:"百香果凉拌虾", e:"🦐", cat:0, tpl:"savory", hot:false,
+      m:["🦐","熟虾仁",3,"份","#ffb3a0"], a:["🍋","柠檬汁",1.5,"勺","#ffe08a"], x:["🥗","香菜洋葱",1,"份","#9be7a8"],
+      ck:"chop", cl:"翻拌均匀", tip:"虾仁沥干水，凉菜才清爽。"},
+    {n:"百香果排骨", e:"🍖", cat:0, tpl:"savory", hot:true,
+      m:["🍖","排骨",3,"块","#d98a5a"], s:["🍯","蜂蜜",1.5,"勺","#f0b429"], a:["🍶","香醋",1,"勺","#e8c98a"],
+      ck:"heat", cl:"收汁到油亮", tip:"果酸解腻，酱汁才会亮。"},
+    {n:"百香果咕噜肉", e:"🍍", cat:0, tpl:"savory", hot:true,
+      m:["🥩","炸里脊肉",3,"份","#e0995e"], s:["🍬","糖",1.5,"勺","#ffd98a"], a:["🍶","香醋",1.5,"勺","#e8c98a"], x:["🍍","彩椒菠萝",1,"份","#ffd45e"],
+      ck:"heat", cl:"快速翻炒挂汁", tip:"汁要熬到浓稠再下肉，保持酥脆。"},
+    {n:"百香果水果沙拉", e:"🥗", cat:0, tpl:"savory", hot:false,
+      m:["🍉","混合水果",3,"份","#ff9d8a"], x:["🥛","酸奶沙拉酱",1.5,"份","#f3f6ff"],
+      ck:"chop", cl:"轻轻拌匀", tip:"拌的时候轻一点，水果不易出水。"},
+
+    /* ---------- 创意加工 ---------- */
+    {n:"百香果美式", e:"☕", cat:1, tpl:"drink",
+      l:["☕","美式咖啡",2.5,"份","#7a4a24"], s:["🍯","蜂蜜",1,"勺","#f0b429"], x:["🧊","冰块",1,"杯","#dff3ff"],
+      ck:"shake", cl:"摇匀 / 加冰", tip:"果香能柔化咖啡的苦。"},
+    {n:"百香果生椰拿铁", e:"🥥", cat:1, tpl:"drink",
+      l:["🥥","生椰乳",2.5,"份","#f6f1e6"], x:["☕","浓缩咖啡",1,"份","#7a4a24"], s:["🍯","蜂蜜",0.8,"勺","#f0b429"],
+      ck:"shake", cl:"调出分层", tip:"咖啡缓缓倒入，分层更好看。"},
+    {n:"百香果杨枝甘露", e:"🥭", cat:1, tpl:"blend",
+      y:["🥥","椰奶",2,"份","#f6f1e6"], x:["🥭","芒果泥",1.5,"勺","#ffb13d"], s:["🍯","糖",1,"勺","#f0b429"],
+      ck:"shake", cl:"搅打后加西柚粒", tip:"西柚的微苦是灵魂。"},
+    {n:"百香果椰椰", e:"🌴", cat:1, tpl:"drink",
+      l:["🥥","椰汁",3,"份","#f6f1e6"], s:["🍯","蜂蜜",0.8,"勺","#f0b429"], x:["🧋","脆啵啵",1,"勺","#e8d8b8"],
+      ck:"shake", cl:"摇匀", tip:"冰的更好喝。"},
+    {n:"百香果酸辣凉拌木耳", e:"🍄", cat:1, tpl:"savory", hot:false,
+      m:["🍄","焯熟木耳",3,"份","#6b4a3a"], a:["🍋","果酸调味汁",1.5,"勺","#ffe08a"], x:["🌶️","小米辣蒜香",0.8,"勺","#ff7a5c"],
+      ck:"chop", cl:"拌匀冷藏", tip:"木耳要焯熟并过凉水。"},
+    {n:"百香果泰式鸡爪", e:"🐔", cat:1, tpl:"savory", hot:false,
+      m:["🍗","鸡爪",3,"只","#e8b07a"], a:["🍋","青柠汁",1.5,"勺","#ffe08a"], x:["🌶️","酸辣汁",1,"勺","#ff7a5c"],
+      ck:"chop", cl:"冷藏入味", tip:"酸辣咸甜要平衡。"},
+    {n:"百香果鸡翅", e:"🍗", cat:1, tpl:"savory", hot:true,
+      m:["🍗","鸡翅",3,"只","#e0995e"], s:["🍯","蜂蜜",1.5,"勺","#f0b429"], a:["🍶","果酸酱汁",1,"勺","#e8c98a"],
+      ck:"heat", cl:"煎到裹满亮汁", tip:"最后小火收汁，避免糊锅。"},
+    {n:"百香果糖醋鱼", e:"🐟", cat:1, tpl:"savory", hot:true,
+      m:["🐟","炸鱼",3,"块","#e8b07a"], s:["🍬","糖",1.8,"勺","#ffd98a"], a:["🍶","香醋",1.5,"勺","#e8c98a"],
+      ck:"heat", cl:"淋上糖醋汁", tip:"糖醋比例接近 1:1 最稳。"},
+    {n:"百香果贝果", e:"🥯", cat:1, tpl:"bake",
+      m:["🥯","贝果面团",3,"份","#e8c089"], s:["🍬","糖",1,"勺","#ffd98a"],
+      ck:"bake", cl:"烘烤至金黄", tip:"果籽揉进面团，口感更有趣。"},
+    {n:"百香果司康", e:"🧈", cat:1, tpl:"bake",
+      m:["🧈","司康面团",3,"份","#f0d3a5"], s:["🍯","糖渍果香",1.5,"勺","#f0b429"],
+      ck:"bake", cl:"烤到边缘微焦", tip:"不要过度揉面，司康才酥松。"},
+    {n:"百香果蜜", e:"🍯", cat:1, tpl:"jam",
+      s:["🍯","蜂蜜",3,"勺","#f0b429"], a:["🍋","柠檬片",0.5,"份","#ffe08a"],
+      ck:"shake", cl:"密封冷藏腌渍", tip:"无水无油，能保存更久。"},
+    {n:"百香果泡酒", e:"🍶", cat:1, tpl:"drink",
+      l:["🍶","米酒 / 基酒",3,"份","#e8d8b8"], s:["🍬","冰糖",2,"勺","#ffd98a"],
+      ck:"shake", cl:"密封浸泡", tip:"小酌即可，未成年人不饮酒哦。"},
+    {n:"百香果蘸酱", e:"🥫", cat:1, tpl:"savory", hot:false,
+      m:["🍟","薯条 / 炸鸡",1,"份","#e8b07a"], a:["🍋","百香果醋汁",1.2,"勺","#ffe08a"], x:["🍯","蜂蜜芥末底",1.2,"勺","#f0b429"],
+      ck:"stir", cl:"调成蘸酱", tip:"酸甜咸香，配炸物最解腻。"},
+
+    /* ---------- 搞怪反差 ---------- */
+    {n:"百香果蘸辣椒面", e:"🌶️", cat:2, tpl:"savory", hot:false, rev:true,
+      m:["🥭","酸脆果瓣",3,"份","#ffd45e"], x:["🌶️","辣椒盐",1,"勺","#ff6b4a"],
+      ck:"chop", cl:"蘸匀辣椒盐", tip:"这是广西酸嘢的经典吃法！"},
+    {n:"百香果蘸酱油", e:"🍶", cat:2, tpl:"savory", hot:false, rev:true,
+      m:["🥄","百香果果肉",3,"勺","#ffc93c"], x:["🍶","生抽",0.6,"勺","#8a5a2b"],
+      ck:"stir", cl:"轻轻一点", tip:"少量咸鲜，更衬甜味。"},
+    {n:"百香果蒜香排骨", e:"🧄", cat:2, tpl:"savory", hot:true, rev:true,
+      m:["🍖","排骨",3,"块","#d98a5a"], x:["🧄","熟蒜末",1.2,"勺","#e8d8b8"], s:["🍯","蜂蜜",1,"勺","#f0b429"],
+      ck:"heat", cl:"蒜香裹汁", tip:"蒜要炒熟、量要克制。"},
+    {n:"百香果螺蛳粉", e:"🍜", cat:2, tpl:"savory", hot:true, wild:true,
+      m:["🍜","螺蛳粉",3,"份","#e0a35e"], a:["🍋","百香果汁",1.2,"勺","#ffe08a"], x:["🌶️","辣油酸笋",1,"份","#ff7a5c"],
+      ck:"heat", cl:"拌匀趁热吃", tip:"酸笋、辣油和果香都很有个性。"},
+    {n:"百香果折耳根凉拌", e:"🌱", cat:2, tpl:"savory", hot:false, wild:true,
+      m:["🌱","折耳根",3,"份","#9be7a8"], a:["🍋","果酸汁",1.2,"勺","#ffe08a"], x:["🌶️","辣椒蘸水",0.8,"勺","#ff7a5c"],
+      ck:"chop", cl:"拌匀", tip:"折耳根是爱的人超爱的风味。"},
+    {n:"百香果泡面", e:"🍥", cat:2, tpl:"savory", hot:true, wild:true,
+      m:["🍜","泡面",3,"份","#e8c089"], a:["🍋","百香果汁",1,"勺","#ffe08a"], x:["🥚","配菜蛋",1,"份","#ffe6b0"],
+      ck:"heat", cl:"泡开拌匀", tip:"酸甜汤底，是深夜脑洞。"},
+    {n:"百香果香菜奶茶", e:"🥬", cat:2, tpl:"drink", wild:true,
+      l:["🧋","奶茶",3,"份","#e8d0b0"], s:["🍯","糖",1,"勺","#f0b429"], x:["🥬","香菜碎",0.8,"份","#7fce8d"],
+      ck:"shake", cl:"摇匀（勇者版）", tip:"香菜香气强烈，少量尝试。"},
+    {n:"百香果辣条夹馒头", e:"🌭", cat:2, tpl:"savory", hot:false, wild:true,
+      m:["🍞","馒头",2,"个","#f0e0c8"], x:["🌭","辣条",1.2,"份","#e0553a"], a:["🍋","百香果酱",1,"勺","#ffd45e"],
+      ck:"chop", cl:"夹入拌匀", tip:"咸辣酸甜的课间回忆。"},
+    {n:"百香果榴莲双拼披萨", e:"🍕", cat:2, tpl:"bake", wild:true,
+      m:["🍕","披萨饼底",3,"份","#e8c089"], x:["🍈","榴莲果肉",1.5,"勺","#f5e08a"], s:["🍯","百香果淋酱",1,"勺","#f0b429"],
+      ck:"bake", cl:"烘烤", tip:"两种浓香水果的极限碰撞。"},
+    {n:"百香果苦瓜汁", e:"🥒", cat:2, tpl:"blend", wild:true, redeem:true,
+      y:["🥒","苦瓜汁",2.5,"份","#bfe08a"], s:["🍯","蜂蜜",2.2,"勺","#f0b429"],
+      ck:"shake", cl:"搅打 / 冰镇", tip:"蜂蜜加够，才是“苦尽甘来”。"}
+  ];
+
+  function buildSteps(r){
+    var steps = [];
+    var f = r.f;
+    if(f && typeof f === "object") steps.push(P(f, 1.4));
+    else steps.push(P(["🥄","百香果果肉", f || 2, "勺","#ffc93c"], 1.4));
+
+    if(r.tpl === "drink"){
+      steps.push(P(r.l));
+      [r.s,r.a,r.x,r.x2].filter(Boolean).slice(0,2).forEach(function(a){ steps.push(P(a)); });
+      steps.push(COOK(r.ck || "shake", r.cl || "摇匀"));
+    }else if(r.tpl === "blend"){
+      steps.push(P(r.y || r.l));
+      if(r.x) steps.push(P(r.x));
+      if(r.s) steps.push(P(r.s));
+      steps.push(COOK(r.ck || "stir", r.cl || "搅打均匀"));
+    }else if(r.tpl === "jam"){
+      if(r.s) steps.push(P(r.s));
+      steps.push(P(r.a || ["🍋","柠檬汁",0.5,"勺","#ffe08a"]));
+      steps.push(COOK(r.ck || "heat", r.cl || "熬煮收汁"));
+    }else if(r.tpl === "bake"){
+      if(r.m) steps.push(P(r.m));
+      if(r.s) steps.push(P(r.s));
+      if(r.x) steps.push(P(r.x));
+      steps.push(COOK(r.ck || "bake", r.cl || "烘烤"));
+    }else{ /* savory */
+      if(r.m) steps.push(P(r.m));
+      [r.a,r.s,r.x,r.x2].filter(Boolean).slice(0,2).forEach(function(a){ steps.push(P(a)); });
+      steps.push(COOK(r.ck || (r.hot ? "heat" : "chop"), r.cl || "翻拌"));
+    }
+    return steps.filter(Boolean).slice(0,5);
+  }
+
+  /* ============ DOM ============ */
+  var $ = function(id){ return document.getElementById(id); };
+  var menuView=$("menuView"), cookView=$("cookView"), resultView=$("resultView");
+  var grid=$("grid"), tabs=$("tabs"), menuTip=$("menuTip");
+  var stepTitle=$("stepTitle"), dots=$("dots"), potBox=$("potBox"), actionEmoji=$("actionEmoji");
+  var cup=$("cup"), cookSay=$("cookSay"), control=$("control"), mainBtn=$("mainBtn"), stepScore=$("stepScore");
+  var rName=$("rName"), rGrade=$("rGrade"), rBars=$("rBars"), rText=$("rText");
+  var girl=$("girl"), skipHint=$("skipHint");
+
+  var CAT_NAME = ["常见稳妥","创意加工","搞怪反差"];
+  var CAT_CLS = ["safe","creative","weird"];
+
+  var cur=null, steps=[], idx=0, records=[], phase="input";
+  var autoTimer=null;
+  function scheduleAutoNext(){ clearTimeout(autoTimer); autoTimer=null; autoTimer=setTimeout(function(){ autoTimer=null; nextStep(); }, 1900); }
+  function clearAutoNext(){ clearTimeout(autoTimer); autoTimer=null; }
+  var needleRAF=null, needlePos=0, needleDir=1, cookScoreVal=0, typing=null;
+
+  /* ============ 香香嘴型 ============ */
+  var mouthTimer=null, mouthBase="happy";
+  function setGirl(mood){
+    stopMouth();
+    mouthBase = (mood==="smile") ? "smile" : "happy";
+    girl.src = "assets/expressions/"+mouthBase+"_closed.webp";
+  }
+  function startMouth(){
+    if(mouthTimer){ clearTimeout(mouthTimer); mouthTimer=null; }
+    var open=false;
+    (function tick(){
+      open=!open;
+      girl.src="assets/expressions/"+mouthBase+"_"+(open?"open":"closed")+".webp";
+      mouthTimer=setTimeout(tick, open?380:200);
+    })();
+  }
+  function stopMouth(){
+    if(mouthTimer){ clearTimeout(mouthTimer); mouthTimer=null; }
+    girl.src="assets/expressions/"+mouthBase+"_closed.webp";
+  }
+
+  /* ============ 菜单 ============ */
+  var catFilter="all";
+  function renderMenu(){
+    grid.innerHTML="";
+    var list = R.filter(function(r){ return catFilter==="all" || r.cat===Number(catFilter); });
+    list.forEach(function(r){
+      var b=document.createElement("button");
+      b.type="button"; b.className="dish";
+      var nSteps=buildSteps(r).length;
+      b.innerHTML =
+        '<span class="tag-pill tag-'+CAT_CLS[r.cat]+'">'+CAT_NAME[r.cat]+'</span>'+
+        '<span class="row1"><span class="ico">'+r.e+'</span><span class="nm">'+r.n.replace("百香果","")+'</span></span>'+
+        '<span class="meta">'+nSteps+' 步 · 百香果为主角</span>';
+      b.addEventListener("click", function(){ startRecipe(r); });
+      grid.appendChild(b);
+    });
+    menuTip.textContent = "共 "+R.length+" 道：稳妥 "+R.filter(function(r){return r.cat===0;}).length+
+      " · 创意 "+R.filter(function(r){return r.cat===1;}).length+
+      " · 搞怪 "+R.filter(function(r){return r.cat===2;}).length;
+  }
+  tabs.addEventListener("click", function(e){
+    var t=e.target.closest(".tab"); if(!t) return;
+    catFilter=t.dataset.cat;
+    Array.prototype.forEach.call(tabs.querySelectorAll(".tab"), function(x){ x.classList.toggle("on", x===t); });
+    renderMenu();
+  });
+  $("randomBtn").addEventListener("click", function(){
+    startRecipe(R[Math.floor(Math.random()*R.length)]);
+  });
+
+  /* ============ 开始制作 ============ */
+  function startRecipe(r){
+    cur=r; steps=buildSteps(r); idx=0; records=[];
+    clearAutoNext(); cup.innerHTML=""; stepScore.textContent="";
+    menuView.hidden=true; resultView.hidden=true; cookView.hidden=false;
+    setGirl("happy");
+    renderStep();
+  }
+
+  function renderDots(){
+    dots.innerHTML="";
+    steps.forEach(function(_,i){
+      var d=document.createElement("i");
+      if(i<idx) d.className="done";
+      if(i===idx) d.className="on";
+      dots.appendChild(d);
+    });
+  }
+
+  function flyIngredient(icon){
+    var sp=document.createElement("span");
+    sp.className="fly"; sp.textContent=icon;
+    sp.style.left="50%"; sp.style.top="30%";
+    potBox.appendChild(sp);
+    setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); }, 1000);
+  }
+  function addLayer(step, val){
+    var d=document.createElement("div");
+    d.className="layer";
+    d.style.background=step.color;
+    d.style.height=Math.max(8, (val/step.maxHeight)*25)+"%";
+    d.title=step.n;
+    cup.appendChild(d);
+  }
+
+  function setAction(ck){
+    var map={
+      shake:["shake","🥤",false], stir:["stir","🥄",false],
+      chop:["chop","🔪",false], heat:["heat","🍳",true], bake:["bake","🧁",true]
+    };
+    var m=map[ck]||map.stir;
+    actionEmoji.className="act "+m[0];
+    actionEmoji.textContent=m[1];
+    potBox.classList.toggle("hot", m[2]);
+  }
+
+  function say(html, mood){
+    cookSay.innerHTML=html;
+    if(mood==="smile"){ setGirl("smile"); }
+    startMouth();
+    clearTimeout(say._t);
+    say._t=setTimeout(stopMouth, 2200);
+  }
+
+  /* ============ 步骤渲染 ============ */
+  function renderStep(){
+    phase="input";
+    stepScore.textContent="";
+    renderDots();
+    var s=steps[idx];
+    stepTitle.textContent=cur.n+" · 第 "+(idx+1)+" / "+steps.length+" 步";
+
+    if(s.kind==="amt"){
+      setAction(cur.tpl==="drink"?"shake":"stir");
+      var max=Math.max(5, Math.ceil(s.v*2+1));
+      s.maxHeight=max;
+      control.innerHTML =
+        '<div class="amt-box">'+
+          '<div class="amt-name"><span>'+s.e+' '+s.n+'</span>'+
+          '<span class="recipe">食谱约 '+s.v+' '+s.u+'</span>'+
+          '<span class="val" id="amtVal">0 '+s.u+'</span></div>'+
+          '<input id="amtRange" type="range" min="0" max="'+max+'" step="0.5" value="0" />'+
+          '<div class="scale"><span>少放一点</span><span>拖动控制用量</span><span>多放一点</span></div>'+
+        '</div>';
+      mainBtn.textContent="加入";
+      mainBtn.disabled=false;
+      var range=$("amtRange"), val=$("amtVal");
+      function paint(){
+        val.textContent=range.value+" "+s.u;
+        var pct=(range.value-range.min)/(range.max-range.min)*100;
+        range.style.setProperty("--fill", pct+"%");
+      }
+      range.addEventListener("input", paint);
+      range.addEventListener("change", function(){ if(phase==="input") confirmAmount(s, Number(range.value)); });
+      paint();
+      say("这一步加入 <b>"+s.n+"</b>，食谱建议约 <b>"+s.v+" "+s.u+"</b>，你来控制用量吧～");
+      mainBtn.onclick=function(){ confirmAmount(s, Number(range.value)); };
+      setTimeout(function(){ try{range.focus();}catch(e){} }, 50);
+    }else{
+      setAction(s.ck);
+      control.innerHTML =
+        '<div class="heat-box">'+
+          '<div class="heat-label">'+s.label+'（指针进入绿色区域时停手）</div>'+
+          '<div class="timing"><div class="zone"></div><div class="needle" id="needle"></div></div>'+
+          '<div class="heat-hint">绿区是最佳火候 / 程度，点“停！”完成这一步。</div>'+
+        '</div>';
+      mainBtn.textContent="停！";
+      mainBtn.disabled=false;
+      say(s.label+"，注意观察状态，在最合适的时候停手～");
+      startNeedle();
+      mainBtn.onclick=function(){ stopNeedle(); };
+    }
+  }
+
+  function amtFeedback(s, val, dir, score){
+    var n=s.n, u=s.u;
+    if(dir==="perfect"){
+      var pool=[
+        '<span class="good">比例刚刚好！</span>'+n+"的量很准，果香和其他味道正好互相衬托。",
+        '<span class="good">这一步很稳！</span>'+n+"放得恰到好处，香香满意地点点头。",
+        '<span class="good">手感不错哦～</span>'+n+"的用量在最佳范围内。"
+      ];
+      return pool[Math.floor(Math.random()*pool.length)];
+    }
+    if(dir==="high1") return '<span class="warn">稍微多了一点点。</span>'+n+"再多就会抢戏啦，下次可以减一点。";
+    if(dir==="low1")  return '<span class="warn">稍微少了一点点。</span>'+n+"的香气还可以再足一些。";
+    if(dir.indexOf("high")>=0) return '<span class="bad">'+n+"放得偏多了。</span>这一步建议在 "+s.v+" "+s.u+" 左右，味道容易失衡。";
+    return '<span class="bad">'+n+"放得偏少了。</span>果香或调味会有点撑不起来，下次接近 "+s.v+" "+s.u+" 会更好。";
+  }
+
+  function confirmAmount(s, val){
+    if(phase!=="input") return;
+    phase="logged";
+    var err=Math.abs(val-s.v), tol=s.tol||0.6;
+    var dir, score;
+    if(err<=tol){ dir="perfect"; score=92+Math.floor(Math.random()*7); }
+    else if(err<=tol+0.8){ dir= val>s.v?"high1":"low1"; score=80+Math.floor(Math.random()*8); }
+    else if(err<=tol+1.8){ dir= val>s.v?"high2":"low2"; score=62+Math.floor(Math.random()*10); }
+    else { dir= val>s.v?"high3":"low3"; score=42+Math.floor(Math.random()*12); }
+
+    records.push({kind:"amt", n:s.n, score:score, dir:dir, w:s.w||1});
+    flyIngredient(s.e); addLayer(s, val);
+    var range=$("amtRange"); if(range) range.disabled=true;
+    stepScore.innerHTML="本步得分 <b>"+score+"</b>";
+    say(amtFeedback(s,val,dir,score), score>=80?"smile":"happy");
+    mainBtn.disabled=false;
+    if(idx>=steps.length-1){
+      mainBtn.textContent="完成，看评分"; mainBtn.onclick=nextStep;
+    }else{
+      mainBtn.textContent="下一步"; mainBtn.onclick=nextStep; scheduleAutoNext();
+    }
+  }
+
+  /* 火候时机条 */
+  function startNeedle(){
+    stopNeedleRAF();
+    needlePos=0; needleDir=1;
+    var needle=$("needle");
+    var last=performance.now();
+    function frame(now){
+      var dt=(now-last)/1000; last=now;
+      needlePos += needleDir*78*dt;
+      if(needlePos>=100){ needlePos=100; needleDir=-1; }
+      if(needlePos<=0){ needlePos=0; needleDir=1; }
+      if(needle) needle.style.left="calc("+needlePos+"% - 2px)";
+      needleRAF=requestAnimationFrame(frame);
+    }
+    needleRAF=requestAnimationFrame(frame);
+  }
+  function stopNeedleRAF(){ if(needleRAF){ cancelAnimationFrame(needleRAF); needleRAF=null; } }
+
+  function stopNeedle(){
+    if(phase!=="input") return;
+    phase="logged";
+    stopNeedleRAF();
+    var dist=Math.abs(needlePos-50); // 绿区中心50，半宽14
+    var score;
+    if(dist<=14) score=90+Math.floor(Math.random()*9);
+    else score=Math.max(42, Math.round(88-dist*1.7));
+    cookScoreVal=score;
+    records.push({kind:"cook", n:steps[idx].label, score:score, w:0.8});
+    var msg;
+    if(score>=90) msg='<span class="good">火候 / 程度刚刚好！</span>工具用得很熟练，香气被完美锁住。';
+    else if(score>=72) msg='<span class="warn">还差一点点。</span>时机稍微过了或早了，整体影响不大。';
+    else msg='<span class="bad">这一步有点没跟上。</span>下次等指针进入绿色区域再停手哦。';
+    stepScore.innerHTML="本步得分 <b>"+score+"</b>";
+    say(msg, score>=80?"smile":"happy");
+    mainBtn.disabled=false;
+    if(idx>=steps.length-1){
+      mainBtn.textContent="完成，看评分"; mainBtn.onclick=nextStep;
+    }else{
+      mainBtn.textContent="下一步"; mainBtn.onclick=nextStep; scheduleAutoNext();
+    }
+  }
+
+  function nextStep(){
+    clearAutoNext();
+    idx++;
+    if(idx>=steps.length){ finishDish(); }
+    else { stepScore.textContent=""; renderStep(); }
+  }
+
+  /* ============ 总评 ============ */
+  function weightedTotal(){
+    var sw=0, sum=0;
+    records.forEach(function(r){ var w=r.w||1; sw+=w; sum+=r.score*w; });
+    return Math.round(sum/sw);
+  }
+  function avgOf(pred){
+    var a=records.filter(pred);
+    if(!a.length) return null;
+    return a.reduce(function(x,r){return x+r.score;},0)/a.length;
+  }
+
+  function finishDish(){
+    cookView.hidden=true;
+    resultView.hidden=false;
+    stopNeedleRAF(); stopMouth();
+
+    var total=weightedTotal();
+    var reversal=false, redeemed=false;
+
+    // 搞怪菜的风味修正
+    if(cur.rev){
+      var seasonAvg=avgOf(function(r){return r.kind==="amt";});
+      if(seasonAvg && seasonAvg>=78){ total=Math.min(100,total+4); reversal=true; }
+    }
+    if(cur.wild && !cur.rev){
+      var harmony = avgOf(function(rec){
+        return rec.n.indexOf("蜂蜜")>=0 || rec.n.indexOf("奶茶")>=0 ||
+               rec.n.indexOf("椰")>=0 || rec.n.indexOf("汁")>=0;
+      });
+      if(cur.redeem && harmony && harmony>=86){
+        total=Math.min(90,total+3); redeemed=true;
+      }else{
+        total=Math.min(total, 77);
+      }
+    }
+    total=Math.max(35, Math.min(100,total));
+
+    var grade = total>=85?"S": total>=74?"A": total>=60?"B":"C";
+
+    var balance = avgOf(function(r){return r.kind==="amt";}) || total;
+    var cookAvg = avgOf(function(r){return r.kind==="cook";}) || total;
+    var fruitScore = records[0] ? records[0].score : total;
+    var dims={
+      flavor: clamp(0.2*total + (balance-75)*0.03, 5, 20),
+      balance:clamp(0.2*balance, 5, 20),
+      texture:clamp(0.2*(cookAvg*0.6+total*0.4), 5, 20),
+      idea:   clamp(11 + cur.cat*2.4 + (cur.wild?2:0), 5, 20),
+      look:   clamp(0.2*(fruitScore*0.5+cookAvg*0.5+8), 5, 20)
+    };
+    Object.keys(dims).forEach(function(k){ dims[k]=Math.round(dims[k]*10)/10; });
+
+    // 最弱的一步，用于建议
+    var worst=null;
+    records.forEach(function(r){ if(r.kind==="amt" && (!worst || r.score<worst.score)) worst=r; });
+
+    var dish=cur.n;
+    try{
+      localStorage.setItem("passion_kitchen_result",
+        JSON.stringify({dish:dish, grade:grade, total:total, steps:records.length, time:Date.now()}));
+      var pp=JSON.parse(localStorage.getItem("passion_progress_v1") || "{}");
+      pp.kitchen_done=1; pp.kitchen_grade=grade;
+      localStorage.setItem("passion_progress_v1", JSON.stringify(pp));
+    }catch(e){}
+
+    rName.textContent=dish;
+    rGrade.textContent=grade;
+    rGrade.className="r-grade "+grade;
+    var labels=[["风味协调",dims.flavor],["酸甜平衡",dims.balance],["口感火候",dims.texture],["脑洞创意",dims.idea],["卖相香气",dims.look]];
+    rBars.innerHTML="";
+    labels.forEach(function(pair){
+      var div=document.createElement("div"); div.className="bar";
+      div.innerHTML='<div class="lab"><span>'+pair[0]+'</span><span>'+Math.round(pair[1]*5)+'</span></div>'+
+        '<div class="track"><div class="fill" data-w="'+(pair[1]*5)+'"></div></div>';
+      rBars.appendChild(div);
+    });
+    requestAnimationFrame(function(){
+      rBars.querySelectorAll(".fill").forEach(function(f){ f.style.width=f.dataset.w+"%"; });
+    });
+
+    typeHTML(finalText(grade, total, reversal, redeemed, worst));
+    setGirl(grade==="C"?"smile":"happy");
+  }
+  function clamp(x,a,b){ return Math.max(a, Math.min(b,x)); }
+
+  function finalText(grade,total,reversal,redeemed,worst){
+    var s="";
+    if(reversal){
+      s="先别被名字吓到～这其实是很有地方特色的吃法：<span class='rev'>少量的咸、辣或蒜香，反而把百香果的甜香衬得更亮</span>，属于“看着大胆、吃着上头”的类型。";
+    }else if(redeemed){
+      s="本来以为会是黑暗料理，没想到比例调对之后意外地和谐——这就是<span class='hl'>“苦尽甘来”</span>吧！香香愿意再尝一口。";
+    }else if(cur.wild){
+      s="哈哈，这是一份脑洞非常大的作品！<span class='hl'>创意分必须给足</span>，不过这几样配料个性都太强，比例上容易各说各话。下次让百香果的蜜香当主角，味道会更和谐哦。";
+    }else if(grade==="S"){
+      s="哇——"+cur.n+"完成得太棒了！配比和火候都很在线，果香突出、层次清楚，<span class='hl'>这一份可以直接出摊啦</span>！";
+    }else if(grade==="A"){
+      s="嗯！这一份"+cur.n+"做得相当不错，酸甜平衡、口感也有层次，<span class='hl'>香香给你点了个大大的赞</span>。";
+    }else if(grade==="B"){
+      s="整体还可以哦，百香果的香气没有被盖住。";
+    }else{
+      s="这一份稍微有点可惜呢，配比或火候还差一点点。";
+    }
+
+    if(worst && worst.score<80 && !cur.wild){
+      s+="<br><br>";
+      if(worst.dir && worst.dir.indexOf("high")>=0) s+="小建议："+worst.n+"下次少放一点，让百香果当主角。";
+      else s+="小建议："+worst.n+"下次可以放足一点，风味会更饱满。";
+    }
+    if(cur.cat===2 && !reversal && !redeemed){
+      s+="<br><br><span class='rev'>小科普：辣椒盐、生抽、熟蒜配酸果，其实是广西酸嘢等地的常见吃法；而折耳根、榴莲、苦瓜等风味强烈，接受度因人而异哦。</span>";
+    }
+    s+="<br><br>本次综合评分 <span class='hl'>"+total+" 分 · "+grade+" 级</span>。";
+    return s;
+  }
+
+  function typeHTML(html){
+    if(typing){ clearInterval(typing); typing=null; }
+    var tokens=html.match(/<[^>]+>|[^<]+/g) || [];
+    var ti=0, ci=0, out="", base="";
+    skipHint.classList.add("show");
+    function paint(){ rText.innerHTML=out+'<span class="hl">▌</span>'; }
+    function finish(){
+      if(typing){ clearInterval(typing); typing=null; }
+      rText.innerHTML=html; skipHint.classList.remove("show"); stopMouth();
+    }
+    paint(); startMouth();
+    typing=setInterval(function(){
+      if(ti>=tokens.length){ finish(); return; }
+      var tk=tokens[ti];
+      if(tk.charAt(0)==="<"){ out+=tk; ti++; ci=0; paint(); return; }
+      if(ci===0) base=out;
+      ci++; out=base+tk.slice(0,ci); paint();
+      if(ci>=tk.length){ ti++; ci=0; }
+    },20);
+    rText.onclick=function(){ if(typing) finish(); };
+  }
+
+  $("again").addEventListener("click", function(){
+    stopNeedleRAF();
+    if(typing){ clearInterval(typing); typing=null; }
+    resultView.hidden=true; cookView.hidden=true; menuView.hidden=false;
+    setGirl("happy"); renderMenu();
+  });
+
+  /* 自动化/调试钩子（不影响正常游玩） */
+  window.__k = {
+    start:function(i){ startRecipe(R[i||0]); },
+    startByName:function(n){ var r=R.filter(function(x){return x.n===n;})[0]; if(r) startRecipe(r); },
+    state:function(){ return {idx:idx, total:weightedTotal(), records:records, steps:steps.length, phase:phase,
+      target: steps[idx] ? steps[idx].v : null, kind: steps[idx] ? steps[idx].kind : null}; },
+    setAmount:function(v){
+      var rg=$("amtRange"); if(!rg) return false;
+      if(v===undefined || v===null){ v = steps[idx] ? steps[idx].v : 0; }
+      rg.value=v; rg.dispatchEvent(new Event("input")); $("mainBtn").click(); return true;
+    },
+    cookStop:function(){ if(phase==="input"){ stopNeedleRAF(); needlePos=50; stopNeedle(); } return true; },
+    next:function(){ $("mainBtn").click(); }
+  };
+
+  renderMenu();
+  setGirl("happy");
+})();
+</script>
+<script src="assets/bgm.js"></script>
+</body>
+</html>
