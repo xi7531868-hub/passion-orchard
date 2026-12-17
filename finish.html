@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>果香之旅结算 · 双江黄金百香果</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{min-height:100%;}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    color:#fff8e8; overflow-x:hidden;
+  }
+  .bg{
+    position:fixed; inset:0; z-index:0;
+    background:url("assets/bg/orchard.jpg") center center / cover no-repeat;
+    transform:scale(1.04);
+  }
+  .veil{
+    position:fixed; inset:0; z-index:1;
+    background:linear-gradient(180deg, rgba(58,38,12,.42), rgba(40,26,8,.82));
+  }
+  .topbar{
+    position:fixed; top:18px; left:26px; right:26px; z-index:6;
+    display:flex; align-items:center; gap:14px;
+  }
+  .brand{
+    font-size:14px; font-weight:700; letter-spacing:3px; color:#ffe9bd;
+    background:rgba(74,48,16,.42); border:1px solid rgba(255,224,160,.5);
+    padding:7px 16px; border-radius:999px; backdrop-filter:blur(4px);
+  }
+  .back{
+    font-size:13px; font-weight:700; color:#ffe9bd; text-decoration:none;
+    background:rgba(74,48,16,.36); border:1px solid rgba(255,224,160,.4);
+    padding:7px 14px; border-radius:999px;
+  }
+  .back:hover{background:rgba(120,78,22,.6);}
+
+  .wrap{
+    position:relative; z-index:2;
+    width:min(1040px,94vw); margin:84px auto 56px;
+    display:flex; flex-direction:column; gap:22px;
+  }
+
+  .hero{
+    display:flex; align-items:flex-end; gap:18px;
+  }
+  .hero img{
+    width:132px; height:auto; flex:none;
+    filter:drop-shadow(0 14px 24px rgba(24,14,3,.5));
+    animation:floaty 4.5s ease-in-out infinite;
+  }
+  @keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+  .hero h1{
+    font-size:clamp(26px,3.6vw,40px); font-weight:900; letter-spacing:2px;
+    background:linear-gradient(180deg,#fff6d8,#ffd45e 70%,#ffb62e);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(90,52,4,.8)) drop-shadow(0 10px 22px rgba(30,18,4,.5));
+  }
+  .hero p{margin-top:8px; color:#fdeccb; font-size:15.5px; line-height:1.7; text-shadow:0 1px 5px rgba(0,0,0,.55);}
+
+  .card{
+    background:linear-gradient(180deg, rgba(54,36,14,.88), rgba(40,26,9,.94));
+    border:2px solid rgba(255,214,120,.5);
+    border-radius:24px; padding:24px 28px;
+    box-shadow:0 22px 54px rgba(24,14,3,.5), inset 0 2px 0 rgba(255,255,255,.12);
+  }
+  .card h2{
+    font-size:21px; font-weight:900; color:#ffe08a; letter-spacing:1px;
+    margin-bottom:6px; display:flex; align-items:center; gap:10px;
+  }
+  .card .sub{font-size:14px; color:rgba(255,238,200,.78); line-height:1.7; margin-bottom:18px;}
+
+  /* ===== 礼品区 ===== */
+  .gift-lock{
+    display:flex; gap:22px; align-items:center; flex-wrap:wrap;
+  }
+  .coupon{
+    position:relative; flex:1 1 340px; min-width:300px;
+    border-radius:20px; padding:24px 26px; color:#5a3404;
+    background:
+      radial-gradient(circle at 0 50%, rgba(120,72,10,.18) 0 10px, transparent 11px),
+      radial-gradient(circle at 100% 50%, rgba(120,72,10,.18) 0 10px, transparent 11px),
+      linear-gradient(135deg,#fff2c4 0%,#ffd978 55%,#f6b23c 100%);
+    box-shadow:0 16px 34px rgba(0,0,0,.38), inset 0 2px 0 rgba(255,255,255,.8);
+    overflow:hidden;
+  }
+  .coupon::after{
+    content:""; position:absolute; right:-40px; top:-40px; width:150px; height:150px;
+    border:14px dashed rgba(150,90,10,.18); border-radius:50%;
+  }
+  .coupon .tag{
+    display:inline-block; font-size:12.5px; font-weight:900; letter-spacing:2px;
+    background:#b3541e; color:#ffe9c7; padding:4px 12px; border-radius:999px; margin-bottom:12px;
+  }
+  .coupon .big{font-size:30px; font-weight:900; line-height:1.2;}
+  .coupon .big small{font-size:16px; font-weight:800;}
+  .coupon .desc{margin-top:8px; font-size:13.5px; font-weight:700; color:#7a4a12; line-height:1.6;}
+  .coupon .rule{margin-top:12px; font-size:12px; color:rgba(90,52,4,.72); line-height:1.6;}
+
+  .wechat{
+    flex:0 0 230px; text-align:center;
+    background:rgba(255,255,255,.07); border:1.5px dashed rgba(255,224,160,.45);
+    border-radius:18px; padding:18px;
+  }
+  .qr{
+    width:150px; height:150px; margin:0 auto 12px; border-radius:14px;
+    background:
+      repeating-linear-gradient(45deg,#e9d9ad 0 8px,#ddc98f 8px 16px);
+    display:flex; align-items:center; justify-content:center;
+    color:#6b4a17; font-weight:900; font-size:13px; text-align:center; line-height:1.6;
+    border:6px solid #fff3d0; box-shadow:0 8px 20px rgba(0,0,0,.3);
+  }
+  .wechat .wt{font-size:14.5px; font-weight:900; color:#ffe08a;}
+  .wechat .ws{font-size:12px; color:rgba(255,238,200,.7); margin-top:6px; line-height:1.6;}
+
+  .steps{
+    margin-top:18px; display:grid; grid-template-columns:repeat(3,1fr); gap:12px;
+  }
+  .step{
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,224,160,.2);
+    border-radius:14px; padding:13px 15px; font-size:13.5px; line-height:1.6; color:#f6e7c8;
+  }
+  .step b{color:#ffd45e; margin-right:6px;}
+  .demo-note{
+    margin-top:14px; font-size:12px; line-height:1.7; color:rgba(255,238,200,.58);
+  }
+
+  .gift-try{
+    text-align:center; padding:10px 6px;
+  }
+  .gift-try .emoji{font-size:46px;}
+  .gift-try h3{font-size:22px; color:#ffe08a; margin:10px 0 8px;}
+  .gift-try p{color:#f4e4c4; font-size:14.5px; line-height:1.8; margin-bottom:18px;}
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    font-family:inherit; cursor:pointer; text-decoration:none; border:none;
+    font-size:16px; font-weight:900; letter-spacing:1px; padding:13px 30px; border-radius:999px;
+    transition:transform .12s, filter .15s;
+  }
+  .btn:active{transform:translateY(2px);}
+  .btn.primary{
+    color:#6b3d05;
+    background:linear-gradient(180deg,#ffe89a,#ffd24d 48%,#f6a91f);
+    border:2px solid #fff0c2;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.7), 0 7px 0 #b96f12, 0 14px 24px rgba(0,0,0,.35);
+  }
+  .btn.primary:hover{filter:brightness(1.06);}
+  .btn.ghost{
+    color:#ffe9bd; background:rgba(255,255,255,.08);
+    border:2px solid rgba(255,224,160,.35);
+  }
+  .btn.ghost:hover{background:rgba(255,255,255,.14);}
+  .btn-row{display:flex; gap:14px; flex-wrap:wrap; justify-content:center;}
+
+  /* ===== 杯语抽奖 ===== */
+  .cup-quote{
+    position:relative; flex:1 1 320px; min-width:300px;
+    border-radius:20px; padding:26px 28px 24px; color:#7a430c;
+    background:
+      radial-gradient(circle at 100% 0, rgba(190,120,30,.12), transparent 55%),
+      linear-gradient(160deg,#fff7e6 0%,#ffe7ba 100%);
+    border:2px solid rgba(255,255,255,.75);
+    box-shadow:0 16px 34px rgba(0,0,0,.34), inset 0 2px 0 rgba(255,255,255,.9);
+  }
+  .cup-quote .cq-label{
+    font-size:12px; font-weight:900; letter-spacing:2px; color:#b06a1c;
+    background:rgba(176,106,28,.12); display:inline-block; padding:4px 12px; border-radius:999px;
+  }
+  .cup-quote .cq-mark{
+    font-family:Georgia,serif; font-size:54px; line-height:.7; color:#e7a94e; margin:16px 0 4px;
+  }
+  .cup-quote .cq-text{font-size:29px; font-weight:900; letter-spacing:2px; line-height:1.45; color:#c26312;}
+  .cup-quote .cq-en{margin-top:12px; font-size:11.5px; letter-spacing:2.5px; color:#a9824a; font-weight:700;}
+  .cup-quote .cq-bind{margin-top:14px; font-size:12px; color:#9a7438;}
+  .coupon.cup-coupon{
+    background:
+      radial-gradient(circle at 0 50%, rgba(70,40,12,.22) 0 10px, transparent 11px),
+      radial-gradient(circle at 100% 50%, rgba(70,40,12,.22) 0 10px, transparent 11px),
+      linear-gradient(135deg,#efdcc0 0%,#d6b183 55%,#b7834b 100%);
+    color:#3f2710;
+  }
+  .coupon.cup-coupon .tag{background:#5a3413; color:#ffe6c2;}
+  .coupon.cup-coupon .desc{color:#53340f;}
+  .coupon.cup-coupon .rule{color:rgba(63,39,16,.78);}
+  .cup-code{font-weight:900; letter-spacing:1.5px; color:#4a2c0c;}
+  .cup-again{
+    margin-top:14px; font-size:13px; padding:9px 20px; color:#4a2c0c;
+    background:rgba(255,255,255,.5); border:2px solid rgba(90,52,4,.35);
+    box-shadow:none;
+  }
+  .cup-again:hover{background:rgba(255,255,255,.75);}
+
+  /* ===== 证书 ===== */
+  .cert{
+    position:relative; color:#5a3a10;
+    border-radius:20px; padding:34px 40px 30px;
+    background:
+      linear-gradient(180deg, rgba(255,248,224,.97), rgba(250,235,196,.97));
+    border:10px solid #e7b94e;
+    outline:2px solid rgba(150,96,20,.35); outline-offset:-18px;
+    box-shadow:0 18px 40px rgba(0,0,0,.4);
+  }
+  .cert .c-top{text-align:center;}
+  .cert .c-region{font-size:13px; letter-spacing:5px; font-weight:700; color:#a8741c;}
+  .cert h3{
+    text-align:center; font-size:clamp(28px,4vw,40px); font-weight:900; letter-spacing:8px;
+    margin:8px 0 4px; color:#8a5410;
+  }
+  .cert .c-en{text-align:center; font-size:11px; letter-spacing:3px; color:#b78a3c; margin-bottom:20px;}
+  .cert .c-body{font-size:15.5px; line-height:2.1; color:#5f3f14;}
+  .cert .c-name{
+    display:inline-block; min-width:150px; text-align:center;
+    font-size:22px; font-weight:900; color:#b3541e;
+    border-bottom:2px solid #c9962f; padding:0 14px; margin:0 4px;
+  }
+  .cert .c-dish{font-weight:800; color:#8a5410;}
+  .cert .c-foot{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-top:26px; flex-wrap:wrap; gap:16px;
+  }
+  .cert .c-date{font-size:13.5px; color:#7a5418;}
+  .seal{
+    width:96px; height:96px; border-radius:50%;
+    border:4px solid rgba(190,60,30,.75); color:rgba(190,60,30,.85);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-weight:900; transform:rotate(-10deg); line-height:1.25; text-align:center;
+    background:radial-gradient(circle, rgba(190,60,30,.06), rgba(190,60,30,.02));
+  }
+  .seal .s1{font-size:17px; letter-spacing:2px;}
+  .seal .s2{font-size:11px; margin-top:3px;}
+  .cert-actions{margin-top:18px; text-align:center;}
+
+  /* ===== 图鉴 ===== */
+  .progress-line{
+    height:10px; border-radius:99px; background:rgba(255,255,255,.12); overflow:hidden; margin:10px 0 4px;
+  }
+  .progress-line i{display:block; height:100%; width:0; border-radius:99px;
+    background:linear-gradient(90deg,#ffb62e,#ffe08a); transition:width .8s ease;}
+  .progress-meta{font-size:12.5px; color:rgba(255,238,200,.7); text-align:right;}
+  .gallery{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:16px;}
+  .g-item{
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,224,160,.2);
+    border-radius:16px; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .g-img{position:relative; aspect-ratio:16/10; background:#2a1c08;}
+  .g-img img{width:100%; height:100%; object-fit:cover; display:block;}
+  .badge{
+    position:absolute; top:8px; right:8px; font-size:11.5px; font-weight:900;
+    padding:4px 10px; border-radius:999px;
+    background:rgba(40,26,9,.72); color:#f3e2b8; border:1px solid rgba(255,224,160,.35);
+  }
+  .badge.done{background:linear-gradient(180deg,#7ed49a,#3fae63); color:#0e331c; border-color:#d8ffe4;}
+  .g-txt{padding:13px 15px 15px;}
+  .g-txt h4{font-size:16px; color:#ffe08a; margin-bottom:6px;}
+  .g-txt p{font-size:13px; line-height:1.7; color:#f1e2c2;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+  .chip{
+    font-size:12.5px; font-weight:700; color:#ffe9bd;
+    background:rgba(255,212,94,.12); border:1px solid rgba(255,212,94,.35);
+    padding:6px 13px; border-radius:999px;
+  }
+  .eat-tags{margin-top:8px;}
+
+  .foot-nav{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:4px;}
+
+  @media (max-width:860px){
+    .gallery{grid-template-columns:1fr;}
+    .steps{grid-template-columns:1fr;}
+    .wechat{flex:1 1 100%;}
+    .hero img{width:96px;}
+    .cert{padding:26px 22px;}
+  }
+  @media print{
+    body{background:#fff;}
+    .bg,.veil,.topbar,.no-print,.foot-nav{display:none !important;}
+    .wrap{margin:0; width:100%;}
+    .card{box-shadow:none; border:none; background:#fff; padding:0;}
+    #certCard{border:10px solid #e7b94e;}
+  }
+</style>
+<style id="embed-fix">
+  /* 平台注入的浮层会盖住整屏并吃掉点击：隐藏评论 iframe 与顶部工具条，保证按钮可点 */
+  #miaoda-html-comment, iframe[title="评论"], #miaoda-html-header, .ccm-header-shell,
+  [class*="ccm-header-watermark"]{display:none !important; visibility:hidden !important; pointer-events:none !important;}
+  html, body{padding-top:0 !important; margin-top:0 !important;}
+  /* Netlify 免费版右下角徽章 iframe 会吃掉那一块的点击：保留显示但不拦点击 */
+  #nl-badge-frame, iframe[title="Powered by Netlify"]{pointer-events:none !important;}
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="veil"></div>
+
+  <div class="topbar no-print">
+    <span class="brand">万绿果乡 · 多彩双江</span>
+    <a class="back" href="game.html">← 回到果园</a>
+  </div>
+
+  <main class="wrap">
+    <section class="hero">
+      <img src="assets/expressions/happy_closed.webp" alt="香香" draggable="false" />
+      <div>
+        <h1 id="heroTitle">果园之旅完成啦！</h1>
+        <p id="heroText">从一颗青青小果，到满架金黄，再到你亲手调配的美食——谢谢你陪香香走完这一路。</p>
+      </div>
+    </section>
+
+    <!-- 礼品区：仅 S/A 解锁加微信领券 -->
+    <section class="card no-print" id="giftCard">
+      <h2>🎁 香香的果香伴手礼</h2>
+      <div class="sub" id="giftSub">完成调配挑战后，可解锁对应果香福利。</div>
+      <div id="giftBody"></div>
+    </section>
+
+    <!-- 杯语抽奖：加企微抽专属杯语 + 咖啡杯券 -->
+    <section class="card no-print" id="cupCard">
+      <h2>☕ 加企微，抽一句我的专属杯语</h2>
+      <div class="sub">香香咖啡杯背面印有 12 句随机短句。添加企业微信后可先抽一句，并领取咖啡杯专属优惠券（课程演示占位）。</div>
+      <div id="cupBody"></div>
+    </section>
+
+    <!-- 证书 -->
+    <section class="card" id="certCard">
+      <h2 class="no-print">📜 果香小达人证书</h2>
+      <div class="sub no-print">这是属于你的双江黄金百香果之旅纪念，可打印或保存为 PDF。</div>
+      <div class="cert">
+        <div class="c-top">
+          <div class="c-region">广东河源 · 东源双江镇寨子村</div>
+          <h3>果香小达人</h3>
+          <div class="c-en">PASSION FRUIT ORCHARD EXPLORER</div>
+        </div>
+        <div class="c-body">
+          兹证明 <span class="c-name" id="certName">果园访客</span>
+          完成《黄金百香果的诞生》互动之旅，认识了双江黄金百香果的生长环境、
+          转色与成熟特点及营养价值<span id="certDishWrap">，并成功调配
+          <span class="c-dish" id="certDish">专属百香果美食</span></span>，
+          特授予“果香小达人”称号，以资纪念。
+        </div>
+        <div class="c-foot">
+          <div class="c-date" id="certDate"></div>
+          <div class="seal"><span class="s1">双江果香</span><span class="s2">香香纪念章</span></div>
+        </div>
+      </div>
+      <div class="cert-actions no-print">
+        <button class="btn primary" type="button" id="printBtn">🖨️ 打印 / 保存证书</button>
+      </div>
+    </section>
+
+    <!-- 图鉴 -->
+    <section class="card no-print">
+      <h2>📖 我的果香图鉴</h2>
+      <div class="sub">走过的生长阶段会盖上“已收集”印章；知识点来自企业简介资料。</div>
+      <div class="progress-line"><i id="progFill"></i></div>
+      <div class="progress-meta" id="progMeta">已收集 0 / 8</div>
+
+      <div class="gallery">
+        <article class="g-item">
+          <div class="g-img">
+            <img src="assets/bg/passion_green.jpg" alt="青绿幼果期" />
+            <span class="badge" data-badge="green">待答题</span>
+          </div>
+          <div class="g-txt">
+            <h4>① 青绿幼果期</h4>
+            <p>生态园紧邻万绿湖，山泉活水终年穿过果园；加上广西农科院选育的耐热良种，小青果安心长大。</p>
+          </div>
+        </article>
+        <article class="g-item">
+          <div class="g-img">
+            <img src="assets/bg/passion_turning.jpg" alt="转色期" />
+            <span class="badge" data-badge="turning">待答题</span>
+          </div>
+          <div class="g-txt">
+            <h4>② 转色成熟期</h4>
+            <p>果皮由青转黄，蜜香渐浓。它带着热带蜂蜜甜香、酸度柔和，不像普通紫皮百香果那样偏酸涩。</p>
+          </div>
+        </article>
+        <article class="g-item">
+          <div class="g-img">
+            <img src="assets/bg/orchard.jpg" alt="金黄成熟期" />
+            <span class="badge" data-badge="gold">待答题</span>
+          </div>
+          <div class="g-txt">
+            <h4>③ 金黄丰收期</h4>
+            <p>果皮通透金黄、带细密果点，紧实耐储运。富含维生素 C、E 与钙、磷、铁、钾，可鲜食、榨汁、做果酱果茶。</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="chips">
+        <span class="chip">维生素 C</span><span class="chip">维生素 E</span>
+        <span class="chip">钙</span><span class="chip">磷</span><span class="chip">铁</span><span class="chip">钾</span>
+        <span class="chip">膳食纤维</span><span class="chip">多酚</span><span class="chip">氨基酸</span>
+      </div>
+      <div class="chips eat-tags">
+        <span class="chip">鲜食</span><span class="chip">榨汁</span><span class="chip">果酱</span>
+        <span class="chip">果茶</span><span class="chip">甜品</span><span class="chip">入菜</span>
+      </div>
+    </section>
+
+    <nav class="foot-nav no-print">
+      <a class="btn ghost" href="kitchen.html">🍳 再调一杯冲 S/A</a>
+      <a class="btn primary" href="game.html">🔁 重走果园之旅</a>
+      <a class="btn ghost" href="index.html">回到首页</a>
+    </nav>
+
+    <p class="demo-note no-print">
+      说明：本页优惠券、企业微信二维码与活动规则均为课程演示占位，非真实销售承诺；
+      正式活动、面额、有效期、核销方式及企业微信入口，以河源飘逸农业生态科技有限公司实际发布为准。
+    </p>
+  </main>
+
+<script>
+(function(){
+  "use strict";
+
+  var NAME_KEY = "passion_player_name";
+  var PROGRESS_KEY = "passion_progress_v1";
+  var KITCHEN_KEY = "passion_kitchen_result";
+
+  function readJSON(k){ try{ return JSON.parse(localStorage.getItem(k)) || {}; }catch(e){ return {}; } }
+  function text(id, v){ var el=document.getElementById(id); if(el) el.textContent=v; }
+
+  var name = (function(){
+    try{ return (localStorage.getItem(NAME_KEY)||"").trim() || "果园访客"; }
+    catch(e){ return "果园访客"; }
+  })();
+  text("certName", name);
+
+  // 日期
+  var d = new Date();
+  text("certDate", d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · 双江镇寨子村");
+
+  var progress = readJSON(PROGRESS_KEY);
+  var kitchen = readJSON(KITCHEN_KEY);
+
+  // 证书中的调配作品
+  if(kitchen && kitchen.dish){
+    text("certDish", kitchen.dish + "（评级 " + (kitchen.grade||"—") + "）");
+  }else{
+    var w = document.getElementById("certDishWrap");
+    if(w) w.textContent = "完成百香果美食调配";
+  }
+
+  // 图鉴进度：三阶段问答 + 尝果 + 调配
+  var checks = [
+    ["sense_green"],["quiz_green"],
+    ["sense_turning"],["quiz_turning"],
+    ["sense_gold"],["quiz_gold"],
+    ["eat"],["kitchen_done"]
+  ];
+  var done = 0;
+  checks.forEach(function(pair){ if(progress[pair[0]]) done++; });
+  var fill = document.getElementById("progFill");
+  if(fill) fill.style.width = Math.round(done/checks.length*100) + "%";
+  text("progMeta", "已收集 " + done + " / " + checks.length);
+
+  ["green","turning","gold"].forEach(function(stage){
+    var badge = document.querySelector('[data-badge="'+stage+'"]');
+    if(!badge) return;
+    if(progress["quiz_"+stage]){
+      badge.textContent = "已收集 ✓";
+      badge.classList.add("done");
+    }
+  });
+
+  /* ===== 礼品：仅 S/A 解锁“加企业微信领占位券” ===== */
+  var giftBody = document.getElementById("giftBody");
+  var giftSub = document.getElementById("giftSub");
+  var grade = kitchen && kitchen.grade ? String(kitchen.grade).toUpperCase() : "";
+  var eligible = (grade === "S" || grade === "A");
+
+  if(eligible){
+    giftSub.textContent = "恭喜！你的调配作品拿到 " + grade + " 级评价，解锁加企业微信领取的果香券（演示占位）。";
+    giftBody.innerHTML =
+      '<div class="gift-lock">' +
+        '<div class="coupon">' +
+          '<span class="tag">S/A 调配达人专属 · 示例券</span>' +
+          '<div class="big">满 68 减 10 <small>· 或买礼盒赠果酱</small></div>' +
+          '<div class="desc">双江黄金百香果鲜果 / 礼盒 / 深加工产品通用（二选一，具体以商家活动为准）。</div>' +
+          '<div class="rule">领取方式：添加商家企业微信，出示本页评级与通关记录；券面面额、有效期、使用门槛与核销规则由商家最终确认。</div>' +
+        '</div>' +
+        '<div class="wechat">' +
+          '<div class="qr">企业微信<br/>二维码占位<br/>（替换为真实码）</div>' +
+          '<div class="wt">加香香的果园企业微信</div>' +
+          '<div class="ws">上新、采摘季与福利第一时间通知你</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="steps">' +
+        '<div class="step"><b>1</b>截图保存本页评级与证书</div>' +
+        '<div class="step"><b>2</b>正式版替换为商家企业微信二维码后扫码添加</div>' +
+        '<div class="step"><b>3</b>向商家出示记录，领取并核销果香券</div>' +
+      '</div>' +
+      '<div class="demo-note">当前为离线演示，不会真实添加好友、发券或扣款；请勿在正式活动前填写真实手机号等隐私信息。</div>';
+  }else{
+    giftSub.textContent = "果香券面向调配挑战拿到 A / S 级的玩家开放。";
+    giftBody.innerHTML =
+      '<div class="gift-try">' +
+        '<div class="emoji">🍯</div>' +
+        '<h3>' + (grade ? "这次是 " + grade + " 级，差一点点啦！" : "还没有完成调配挑战") + '</h3>' +
+        '<p>回到小厨房再调一杯，试试蜂蜜、柠檬、气泡水、酸奶这些经典搭配，<br/>拿到 A 或 S 级，就能解锁加企业微信领取的果香伴手礼券。</p>' +
+        '<a class="btn primary" href="kitchen.html">🍳 去调配，冲 A/S</a>' +
+      '</div>';
+  }
+
+  /* ===== 加企微抽“专属杯语” + 咖啡杯券（演示） ===== */
+  var CUP_KEY = "passion_cup_fortune";
+  var CUP_QUOTES = [
+    { zh: "酸过，才懂甜。", en: "SOUR FIRST, SWEET LATER" },
+    { zh: "慢慢来，果会熟。", en: "TAKE YOUR TIME, FRUIT RIPENS" },
+    { zh: "万绿湖畔，自有回甘。", en: "BY WANLÜ LAKE, SWEETNESS LINGERS" },
+    { zh: "今天也要维C满满。", en: "FULL OF VITAMIN C TODAY" },
+    { zh: "向阳的人，终会发光。", en: "FACE THE SUN, YOU WILL GLOW" },
+    { zh: "酸甜都是生活的营养。", en: "BOTH SWEET AND SOUR NOURISH LIFE" },
+    { zh: "一颗果，晒过河源的太阳。", en: "ONE FRUIT, SOAKED IN HEYUAN SUNSHINE" },
+    { zh: "先尝一口，再下结论。", en: "TAKE A BITE, THEN JUDGE" },
+    { zh: "香气，藏在褶皱里。", en: "AROMA HIDES IN THE WRINKLES" },
+    { zh: "双江的风，把甜寄给你。", en: "SHUANGJIANG WIND SENDS SWEETNESS" },
+    { zh: "保持热爱，慢慢成熟。", en: "STAY PASSIONATE, RIPEN SLOWLY" },
+    { zh: "甜，是时间给的。", en: "SWEETNESS IS A GIFT OF TIME" }
+  ];
+
+  function readCup(){
+    try { return JSON.parse(localStorage.getItem(CUP_KEY)) || null; }
+    catch(e){ return null; }
+  }
+  function saveCup(o){ try{ localStorage.setItem(CUP_KEY, JSON.stringify(o)); }catch(e){} }
+  function makeCupCode(){
+    var cs = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
+    for(var i=0;i<4;i++){ s += cs.charAt(Math.floor(Math.random()*cs.length)); }
+    return "XG-CUP-" + s;
+  }
+  function markCupProgress(){
+    try{
+      var p = readJSON(PROGRESS_KEY);
+      p.cup_fortune = true;
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
+    }catch(e){}
+  }
+
+  var cupBody = document.getElementById("cupBody");
+
+  function cupGuideHTML(){
+    return '' +
+      '<div class="gift-lock">' +
+        '<div class="gift-try" style="flex:1 1 320px;min-width:300px;">' +
+          '<div class="emoji">☕</div>' +
+          '<h3>12 句杯背短句，抽一句属于你</h3>' +
+          '<p>添加果园企业微信后即可抽取，并获得咖啡杯专属优惠券（课程演示占位）。<br/>杯语与你的「果香小达人」证书同名绑定。</p>' +
+          '<button class="btn primary" type="button" id="cupDraw">📱 我已添加，立即抽杯语</button>' +
+        '</div>' +
+        '<div class="wechat">' +
+          '<div class="qr">企业微信<br/>二维码占位<br/>（替换为真实码）</div>' +
+          '<div class="wt">加香香的果园企业微信</div>' +
+          '<div class="ws">杯语活动、杯子上新与采摘季通知</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="steps">' +
+        '<div class="step"><b>1</b>扫码添加果园企业微信（正式版替换真实二维码）</div>' +
+        '<div class="step"><b>2</b>抽取专属杯语并获得咖啡杯券码</div>' +
+        '<div class="step"><b>3</b>到店或线上出示券码核销，定制你的杯背短句</div>' +
+      '</div>';
+  }
+
+  function cupResultHTML(o){
+    return '' +
+      '<div class="gift-lock">' +
+        '<div class="cup-quote">' +
+          '<span class="cq-label">你的专属杯语 · 印在咖啡杯背面</span>' +
+          '<div class="cq-mark">“</div>' +
+          '<div class="cq-text">' + o.zh + '</div>' +
+          '<div class="cq-en">' + o.en + '</div>' +
+          '<div class="cq-bind">— 属于 ' + name + ' 的双江果香纪念</div>' +
+        '</div>' +
+        '<div class="coupon cup-coupon">' +
+          '<span class="tag">香香咖啡杯 · 示例券</span>' +
+          '<div class="big">立减 10 元 <small>· 满 39 可用</small></div>' +
+          '<div class="desc">香香不锈钢咖啡杯及周边通用（面额、门槛、有效期与核销方式以商家实际活动为准）。</div>' +
+          '<div class="rule">券码 <span class="cup-code" id="cupCode">' + o.code + '</span><br/>绑定玩家：' + name + '；添加企业微信并出示本页即可核销。</div>' +
+          '<button class="btn cup-again" type="button" id="cupAgain">🔄 换一句杯语</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="steps">' +
+        '<div class="step"><b>1</b>截图保存杯语与券码</div>' +
+        '<div class="step"><b>2</b>添加企业微信，出示券码与证书</div>' +
+        '<div class="step"><b>3</b>核销购杯，杯背印上你的专属短句</div>' +
+      '</div>' +
+      '<div class="demo-note">当前为离线演示，不会真实发券、扣款或添加好友；券码为本地生成的演示码，非真实核销凭证。</div>';
+  }
+
+  function renderCup(){
+    if(!cupBody) return;
+    var cur = readCup();
+    if(cur && cur.zh && cur.code){
+      cupBody.innerHTML = cupResultHTML(cur);
+      var again = document.getElementById("cupAgain");
+      if(again) again.addEventListener("click", drawCup);
+    }else{
+      cupBody.innerHTML = cupGuideHTML();
+      var draw = document.getElementById("cupDraw");
+      if(draw) draw.addEventListener("click", drawCup);
+    }
+  }
+
+  function drawCup(){
+    var old = readCup();
+    var idx = Math.floor(Math.random() * CUP_QUOTES.length);
+    if(old && CUP_QUOTES.length > 1){
+      var guard = 0;
+      while(CUP_QUOTES[idx].zh === old.zh && guard < 12){
+        idx = Math.floor(Math.random() * CUP_QUOTES.length);
+        guard++;
+      }
+    }
+    var o = {
+      idx: idx,
+      zh: CUP_QUOTES[idx].zh,
+      en: CUP_QUOTES[idx].en,
+      code: (old && old.code) ? old.code : makeCupCode(),
+      name: name,
+      ts: Date.now()
+    };
+    saveCup(o);
+    markCupProgress();
+    renderCup();
+  }
+
+  renderCup();
+
+  document.getElementById("printBtn").addEventListener("click", function(){
+    window.print();
+  });
+})();
+</script>
+<script src="assets/bgm.js"></script>
+</body>
+</html>
