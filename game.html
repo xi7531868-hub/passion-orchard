@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>百香果园 · 初见</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" />
+<style>
+  :root{
+    --gold:#ffd45e; --gold-2:#f4b23c; --gold-deep:#d98a12;
+    --ink:#fff8ec; --ink-soft:#f3e2c6;
+    --panel:rgba(43,29,12,.78); --panel-line:rgba(255,214,120,.55);
+    --radius:22px;
+    /* 少女整体缩放微调：1 = 填满立绘区；想更大/更小改这里即可，保持等比不拉伸 */
+    --girl-zoom:1.14;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink); overflow:hidden; background:#3a2a12;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ===== 果园背景：三阶段图层 + 远中近推镜 ===== */
+  .bg{position:fixed; inset:0; z-index:0; overflow:hidden;}
+  .bg img.bg-layer{
+    position:absolute; inset:0; width:100%; height:100%; display:block;
+    object-fit:cover; object-position:center;
+    opacity:0; transform:scale(1.06); transition:opacity 1.15s ease; will-change:transform,opacity;
+  }
+  .bg img.bg-layer.active{opacity:1;}
+  .kb-wide{animation:kbWide 22s ease-out forwards;}
+  .kb-mid{animation:kbMid 22s ease-out forwards;}
+  .kb-close{animation:kbClose 22s ease-out forwards;}
+  @keyframes kbWide{from{transform:scale(1.03) translate(0,0);}to{transform:scale(1.11) translate(-.8%,-.4%);}}
+  @keyframes kbMid{from{transform:scale(1.10) translate(.5%,0);}to{transform:scale(1.19) translate(-.6%,-.6%);}}
+  @keyframes kbClose{from{transform:scale(1.17) translate(1.1%,.5%);}to{transform:scale(1.28) translate(-.5%,-.9%);}}
+  @media (prefers-reduced-motion:reduce){.kb-wide,.kb-mid,.kb-close{animation:none;}}
+  .bg::after{
+    content:""; position:absolute; inset:0;
+    background:
+      linear-gradient(180deg, rgba(40,26,8,.28) 0%, rgba(40,26,8,0) 26%, rgba(38,24,9,.18) 52%, rgba(34,21,8,.72) 100%),
+      radial-gradient(120% 90% at 70% 30%, rgba(0,0,0,0) 40%, rgba(30,18,6,.32) 100%);
+  }
+
+  /* ===== 页面骨架 ===== */
+  .app{
+    position:relative; z-index:1; height:100dvh;
+    display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+    max-width:1400px; margin:0 auto; padding:clamp(10px,2vh,22px) clamp(14px,3vw,34px) clamp(12px,2.2vh,22px);
+  }
+
+  .brand{
+    justify-self:start; display:inline-flex; align-items:center; gap:8px;
+    padding:7px 16px; border-radius:999px; font-size:13px; letter-spacing:.18em; font-weight:500;
+    color:#fff4d8; background:rgba(54,36,14,.42); border:1px solid rgba(255,220,140,.4);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  }
+  .brand::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--gold); box-shadow:0 0 10px var(--gold);}
+
+  /* ===== 少女立绘：高度主导、宽度自适应，保证整体等比不拉伸 ===== */
+  .stage{position:relative; min-height:0; display:flex; align-items:flex-end; justify-content:flex-end;}
+  .girl-wrap{
+    height:100%; min-height:0; display:flex; align-items:flex-end; justify-content:flex-end;
+    padding-right:clamp(0px,3vw,48px);
+  }
+  #girl{
+    max-height:100%; max-width:100%; width:auto; height:auto; object-fit:contain;
+    transform:scale(var(--girl-zoom)); transform-origin:bottom center;
+    filter:drop-shadow(0 22px 26px rgba(40,24,8,.4));
+    opacity:0; translate:0 26px;
+    animation:girlIn .9s cubic-bezier(.2,.8,.25,1) .15s forwards;
+  }
+  #girl.float{animation:girlIn .9s cubic-bezier(.2,.8,.25,1) .15s forwards, breathe 5.5s ease-in-out 1.1s infinite;}
+  @keyframes girlIn{to{opacity:1; translate:0 0;}}
+  @keyframes breathe{0%,100%{margin-bottom:0;}50%{margin-bottom:7px;}}
+  @media (prefers-reduced-motion:reduce){ #girl{animation:girlIn .01s forwards;} #girl.float{animation:girlIn .01s forwards;} }
+
+  /* ===== 对话框 ===== */
+  .dialogue{
+    width:100%; height:clamp(292px,35vh,326px);
+    display:flex; flex-direction:column;
+    background:var(--panel); border:1.5px solid var(--panel-line);
+    border-radius:var(--radius); padding:clamp(14px,2vw,22px) clamp(18px,2.8vw,32px) clamp(14px,1.8vw,18px);
+    box-shadow:0 18px 50px rgba(28,16,4,.45);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    opacity:0; transform:translateY(28px); animation:boxIn .7s ease .45s forwards;
+  }
+  @keyframes boxIn{to{opacity:1; transform:translateY(0);}}
+
+  .name-plate{
+    align-self:flex-start; width:fit-content;
+    display:inline-block; margin-bottom:8px; padding:5px 18px; border-radius:999px;
+    font-weight:900; font-size:15px; letter-spacing:.08em; color:#5a3408;
+    background:linear-gradient(180deg,#ffe28a,#f6bd3f);
+    box-shadow:0 3px 0 var(--gold-deep);
+  }
+  .text{
+    font-size:clamp(16px,2vw,20px); line-height:1.75; font-weight:500; color:var(--ink);
+    height:5.3em; min-height:5.3em; overflow:hidden; letter-spacing:.02em; cursor:default;
+  }
+  .hl-name{color:var(--gold); font-weight:900;}
+  .hl-pc{
+    color:#ff6b6b; font-weight:900;
+    text-shadow:0 0 14px rgba(255,90,90,.45);
+  }
+
+  /* ===== 取名输入区 ===== */
+  .input-zone{
+    flex:1 1 auto; min-height:0; margin-top:10px;
+    display:flex; flex-direction:column; justify-content:flex-end;
+  }
+  .name-form{
+    display:flex; gap:12px; flex-wrap:wrap; align-items:center;
+    opacity:0; transform:translateY(10px); pointer-events:none; transition:opacity .35s ease, transform .35s ease;
+  }
+  .name-form.show{opacity:1; transform:translateY(0); pointer-events:auto;}
+  .name-form.collapsed{display:none;}
+  .name-form.shake{animation:shake .4s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}}
+
+  #nameInput{
+    flex:1 1 240px; min-width:0; height:52px; padding:0 20px;
+    font:inherit; font-size:17px; color:#4a2f12; font-weight:500;
+    background:#fffaf0; border:2.5px solid rgba(255,212,94,.55); border-radius:14px; outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  #nameInput::placeholder{color:#b79b74; font-weight:400;}
+  #nameInput:focus{border-color:var(--gold); box-shadow:0 0 0 4px rgba(255,212,94,.22);}
+  #nameInput.error{border-color:#ff7a7a; box-shadow:0 0 0 4px rgba(255,122,122,.18);}
+
+  .btn-confirm{
+    flex:0 0 auto; height:52px; padding:0 30px; border:none; border-radius:14px; cursor:pointer;
+    font:inherit; font-size:17px; font-weight:900; letter-spacing:.12em; color:#5a3408;
+    background:linear-gradient(180deg,#ffe07a 0%,var(--gold-2) 55%,#efa326 100%);
+    box-shadow:0 5px 0 var(--gold-deep), 0 10px 22px rgba(224,138,18,.4);
+    transition:transform .08s ease, box-shadow .08s ease, filter .2s;
+  }
+  .btn-confirm:hover{filter:brightness(1.04);}
+  .btn-confirm:active{transform:translateY(4px); box-shadow:0 1px 0 var(--gold-deep), 0 5px 12px rgba(224,138,18,.35);}
+
+  .hint{
+    flex-basis:100%; font-size:13.5px; color:#ffc9c9;
+    max-height:0; margin-top:0; overflow:hidden; opacity:0;
+    transition:opacity .25s, max-height .25s ease, margin-top .25s;
+  }
+  .hint.show{opacity:1; max-height:24px; margin-top:4px;}
+
+  .restart{
+    display:none; margin-top:6px; background:none; border:none; cursor:pointer;
+    font:inherit; font-size:13.5px; color:var(--ink-soft); text-decoration:underline;
+    text-underline-offset:4px; opacity:.8; padding:4px 2px;
+  }
+  .restart.show{display:inline-block; animation:fadeIn .4s ease;}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:.8;}}
+
+  /* ===== 移动端：按宽度居中，仍保持比例 ===== */
+  @media (max-width:680px){
+    body{overflow:hidden;}
+    .app{height:100svh; padding:10px 12px calc(10px + env(safe-area-inset-bottom));}
+    .stage{justify-content:center; overflow:hidden;}
+    .girl-wrap{justify-content:center; padding-right:0;}
+    #girl{height:auto; width:auto; max-width:66vw; max-height:100%;}
+    /* 对话框：限高 + 内部可滚，选项再多也不会被顶出屏幕 */
+    .dialogue{
+      height:auto; max-height:min(62svh, 520px); overflow-y:auto; -webkit-overflow-scrolling:touch;
+      overscroll-behavior:contain; border-radius:18px; padding:13px 14px calc(12px + env(safe-area-inset-bottom));
+    }
+    .text{font-size:15px; line-height:1.7; height:auto; min-height:3.4em; overflow:visible;}
+    .input-zone{min-height:0; justify-content:flex-start; margin-top:8px;}
+    #nameInput,.btn-confirm{height:48px; font-size:16px;}
+    .btn-confirm{padding:0 20px;}
+    /* 选项/问答：竖排整行大按钮，手指点得准 */
+    .choices,.quiz{flex-direction:column; gap:10px; margin-top:12px;}
+    .choices .choice-btn,.quiz .choice-btn{
+      width:100%; min-height:48px; text-align:left; display:flex; align-items:center;
+      padding:12px 15px; font-size:15px; line-height:1.35;
+      -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+    }
+    .continue-hint{font-size:12.5px;}
+  }
+
+  /* 手机横屏：左立绘 + 右对话，两栏铺满，不再纵向挤压 */
+  @media (orientation:landscape) and (max-height:560px){
+    body{overflow:hidden;}
+    .app{
+      height:100svh; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); grid-template-rows:auto minmax(0,1fr);
+      column-gap:12px; padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    }
+    .brand{grid-column:1; grid-row:1; justify-self:start; font-size:10.5px; padding:4px 10px; letter-spacing:.1em;}
+    .stage{grid-column:1; grid-row:1 / span 2; padding:26px 0 4px; align-items:flex-end; justify-content:center; overflow:hidden;}
+    .girl-wrap{height:100%; justify-content:center; padding-right:0;}
+    #girl{max-height:100%; max-width:100%; transform:scale(1);}
+    .dialogue{
+      grid-column:2; grid-row:1 / span 2; align-self:center; height:auto; max-height:100%;
+      border-radius:16px; padding:11px 13px; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+    }
+    .text{font-size:13.5px; line-height:1.6; height:auto; min-height:0; overflow:visible;}
+    .input-zone{margin-top:6px; min-height:0; justify-content:flex-start;}
+    .choices,.quiz{flex-direction:column; gap:7px; margin-top:9px;}
+    .choice-btn{width:100%; min-height:38px; padding:8px 12px; font-size:13.5px; text-align:left; line-height:1.3;}
+    #nameInput,.btn-confirm{height:40px; font-size:14px;}
+    .btn-confirm{padding:0 16px;}
+    .continue-hint{font-size:11.5px;}
+  }
+
+  .continue-hint{
+    display:flex; justify-content:flex-end; align-items:center;
+    height:18px; margin-top:2px; visibility:hidden;
+    font-size:13px; letter-spacing:.08em; color:var(--ink-soft);
+  }
+  .continue-hint.show{visibility:visible; animation:bobHint 1.2s ease-in-out infinite;}
+  @keyframes bobHint{0%,100%{transform:translateY(0);opacity:.5;}50%{transform:translateY(3px);opacity:1;}}
+
+  /* ===== 分支选项 ===== */
+  .choices{display:none; flex-wrap:wrap; gap:12px; margin-top:14px;}
+  .choices.show{display:flex; animation:fadeUp .35s ease;}
+  .choice-btn{
+    appearance:none; cursor:pointer; font:inherit; font-size:clamp(14.5px,1.6vw,17px); font-weight:800;
+    color:#ffe9b0; padding:12px 22px; border-radius:14px; line-height:1.3;
+    background:rgba(255,212,94,.10); border:2px solid rgba(255,212,94,.55);
+    transition:transform .12s ease, background .2s, box-shadow .2s, border-color .2s;
+  }
+  .choice-btn:hover{background:rgba(255,212,94,.22); border-color:var(--gold); transform:translateY(-2px); box-shadow:0 8px 20px rgba(224,138,18,.25);}
+  .choice-btn:active{transform:translateY(1px);}
+  .choice-btn.danger{color:#ffd6d6; border-color:rgba(255,96,96,.55); background:rgba(255,70,70,.10);}
+  .choice-btn.danger:hover{background:rgba(255,60,60,.26); border-color:#ff7a7a; box-shadow:0 8px 24px rgba(255,60,60,.38);}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(10px);}to{opacity:1; transform:translateY(0);}}
+
+  /* 进入调配小游戏的主行动按钮（a 标签复用 choice-btn） */
+  .choice-btn.kitchen-link{
+    display:inline-flex; align-items:center; gap:6px; text-decoration:none;
+    color:#5a3404; font-weight:900;
+    background:linear-gradient(180deg,#ffe89a 0%,#ffd24d 52%,#f3a41c 100%);
+    border-color:#fff0c2;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.7), 0 6px 0 #b96f12, 0 12px 22px rgba(0,0,0,.32);
+  }
+  .choice-btn.kitchen-link:hover{
+    color:#4a2b03; border-color:#fff0c2;
+    background:linear-gradient(180deg,#ffefb8 0%,#ffd866 52%,#ffb233 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.8), 0 8px 0 #b96f12, 0 16px 28px rgba(0,0,0,.38);
+  }
+  .choice-btn.finale-ghost{
+    background:transparent; border-color:rgba(255,224,160,.28);
+    color:rgba(255,238,200,.72); font-weight:700; font-size:14px;
+  }
+  .choice-btn.finale-ghost:hover{
+    background:rgba(255,255,255,.06); border-color:rgba(255,224,160,.5);
+    color:#ffe9bd; box-shadow:none; transform:none;
+  }
+
+  /* ===== 生长阶段互动问答 ===== */
+  .quiz{display:none; flex-wrap:wrap; gap:12px; margin-top:14px;}
+  .quiz.show{display:flex; animation:fadeUp .35s ease;}
+  .quiz .choice-btn.correct{
+    color:#eafff0; border-color:#5fd08a; background:rgba(72,199,116,.30);
+    box-shadow:0 8px 22px rgba(60,180,100,.32);
+  }
+  .quiz .choice-btn.wrong{
+    color:#ffd9d9; border-color:#ff8a8a; background:rgba(255,80,80,.20);
+    animation:quizShake .32s ease;
+  }
+  .quiz.locked .choice-btn{cursor:default;}
+  .quiz.locked .choice-btn:disabled{opacity:.55;}
+  .quiz.locked .choice-btn.correct{opacity:1;}
+  /* 感官感受选择：没有对错，用暖金选中态而非绿色“答对”态 */
+  .quiz .choice-btn.picked{
+    color:#fff6dd; border-color:#ffd45e;
+    background:linear-gradient(180deg, rgba(255,212,94,.34), rgba(246,169,31,.22));
+    box-shadow:0 8px 22px rgba(224,138,18,.32);
+  }
+  @keyframes quizShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+
+  /* ===== 成熟奖励：双手尝果 CG ===== */
+  .girl-wrap{transition:opacity .45s ease;}
+  body.eating .girl-wrap{opacity:0;}
+  .eat-cg{
+    position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity .5s ease;
+  }
+  .eat-cg.on{opacity:1;}
+  .eat-cg img{
+    max-height:100%; max-width:100%; object-fit:contain; border-radius:18px;
+    border:3px solid rgba(255,220,150,.55); box-shadow:0 24px 60px rgba(30,16,4,.55);
+  }
+
+  /* ===== 故障坏结局演出 ===== */
+  .glitch{position:fixed; inset:0; z-index:80; pointer-events:none; opacity:0;}
+  body.glitching .glitch{opacity:1;}
+  .glitch__bars{
+    position:absolute; inset:-8%;
+    background:repeating-linear-gradient(0deg,
+      rgba(255,255,255,0) 0 20px,
+      rgba(0,255,255,.18) 20px 24px,
+      rgba(255,0,90,.15) 24px 28px,
+      rgba(255,230,0,.12) 28px 32px,
+      rgba(0,0,0,0) 32px 56px);
+    mix-blend-mode:screen; animation:barsMove .16s steps(2) infinite;
+  }
+  .glitch__scan{
+    position:absolute; left:0; right:0; height:18%; top:-20%;
+    background:linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.16), rgba(255,255,255,0));
+    animation:scanMove .45s linear infinite;
+  }
+  .glitch__flash{position:absolute; inset:0; background:#fff; opacity:0; animation:badFlash 2s steps(1) infinite;}
+  body.glitching .app{animation:appShake .11s steps(2) infinite;}
+  body.glitching .girl-wrap{transform-origin:bottom right; animation:girlGlitch .12s steps(2) infinite;}
+  @keyframes barsMove{0%{transform:translateY(-20px);}100%{transform:translateY(20px);}}
+  @keyframes scanMove{0%{top:-20%;}100%{top:120%;}}
+  @keyframes badFlash{
+    0%,100%{opacity:0;} 10%{opacity:.13;} 13%{opacity:0;}
+    45%{opacity:.09;} 48%{opacity:0;} 74%{opacity:.15;} 77%{opacity:0;}
+  }
+  @keyframes appShake{
+    0%{transform:translate(0,0);} 25%{transform:translate(-7px,3px) skewX(-.4deg);}
+    50%{transform:translate(6px,-3px);} 75%{transform:translate(-4px,2px) skewX(.4deg);}
+    100%{transform:translate(0,0);}
+  }
+  @keyframes girlGlitch{
+    0%{transform:scale(1.02) translate(0,0);}
+    25%{transform:scale(1.035) translate(-4px,2px);}
+    50%{transform:scale(1.03) translate(4px,-2px);}
+    75%{transform:scale(1.04) translate(-3px,1px);}
+    100%{transform:scale(1.03) translate(0,0);}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .glitch__bars,.glitch__scan,.glitch__flash,
+    body.glitching .app,body.glitching .girl-wrap{animation-duration:.6s;}
+  }
+
+  /* ===== 假删除进度窗（纯演出，不触碰真实文件） ===== */
+  .fake-del{
+    position:fixed; inset:0; z-index:85; display:none;
+    align-items:center; justify-content:center; padding:24px;
+    background:rgba(12,7,2,.55); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+  }
+  .fake-del.on{display:flex;}
+  .fd-window{
+    width:min(580px,94vw); border-radius:16px; overflow:hidden;
+    background:#f5f2ea; color:#2b2620;
+    box-shadow:0 30px 90px rgba(0,0,0,.6);
+    font-size:14px; animation:fdPop .25s ease;
+  }
+  @keyframes fdPop{from{transform:scale(.92); opacity:0;}to{transform:scale(1); opacity:1;}}
+  .fd-title{
+    display:flex; align-items:center; gap:10px; padding:13px 18px;
+    color:#fff; font-weight:900; letter-spacing:.04em;
+    background:linear-gradient(90deg,#7c2020,#c0392b);
+    transition:background .3s;
+  }
+  .fd-window.reveal .fd-title{background:linear-gradient(90deg,#e0a52e,#f4c542); color:#4a2f08;}
+  .fd-dot{width:11px; height:11px; border-radius:50%; background:rgba(255,255,255,.85); box-shadow:0 0 10px rgba(255,255,255,.7);}
+  .fd-body{padding:20px 22px 22px;}
+  .fd-file{
+    font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:12.5px; color:#6a6258;
+    min-height:20px; margin-bottom:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .fd-bar{height:16px; border-radius:999px; background:#e3ded2; border:1px solid #d3ccbd; overflow:hidden;}
+  .fd-fill{height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,#ff9a6b,#e23b3b); transition:width .13s linear;}
+  .fd-meta{display:flex; justify-content:space-between; gap:12px; margin-top:10px; color:#756c60; font-size:13px;}
+  .fd-reveal{padding:32px 24px 30px; text-align:center;}
+  .fd-big{font-size:clamp(28px,4vw,38px); font-weight:900; color:#e08a12; letter-spacing:.06em;}
+  .fd-sub{margin:14px auto 22px; max-width:420px; color:#5d554a; line-height:1.8; font-size:15px;}
+  .fd-btn{
+    appearance:none; cursor:pointer; border:none; border-radius:13px; padding:12px 30px;
+    font:inherit; font-weight:900; letter-spacing:.1em; color:#5a3408;
+    background:linear-gradient(180deg,#ffe07a,#f4b23c 55%,#efa326);
+    box-shadow:0 5px 0 #d98a12, 0 10px 22px rgba(224,138,18,.35);
+    transition:transform .08s, box-shadow .08s;
+  }
+  .fd-btn:active{transform:translateY(4px); box-shadow:0 1px 0 #d98a12;}
+
+  /* 浏览器无法真正关闭标签时的退出幕（当前分支已不再退出，仅保留备用） */
+  .exit-screen{
+    position:fixed; inset:0; z-index:90; display:none;
+    align-items:center; justify-content:center; flex-direction:column; gap:14px;
+    background:#060403; color:#c9b48a; text-align:center; padding:24px;
+  }
+  .exit-screen.on{display:flex;}
+  .exit-screen .exit-title{
+    font-size:clamp(22px,4vw,40px); font-weight:900; letter-spacing:.2em;
+    color:#ff6b6b; text-shadow:0 0 26px rgba(255,60,60,.5);
+  }
+  .exit-screen .exit-sub{font-size:15px; opacity:.72; line-height:1.8;}
+
+  /* 预加载（不显示），保证本地与发布都能打包这些帧 */
+  .preload{position:absolute; width:0; height:0; overflow:hidden; opacity:0; pointer-events:none;}
+</style>
+<style id="embed-fix">
+  /* 平台注入的浮层会盖住整屏并吃掉点击：隐藏评论 iframe 与顶部工具条，保证按钮可点 */
+  #miaoda-html-comment, iframe[title="评论"], #miaoda-html-header, .ccm-header-shell,
+  [class*="ccm-header-watermark"]{display:none !important; visibility:hidden !important; pointer-events:none !important;}
+  html, body{padding-top:0 !important; margin-top:0 !important;}
+  /* Netlify 免费版右下角徽章 iframe 会吃掉那一块的点击：保留显示但不拦点击 */
+  #nl-badge-frame, iframe[title="Powered by Netlify"]{pointer-events:none !important;}
+</style>
+</head>
+<body>
+
+  <div class="bg" id="bg">
+    <img class="bg-layer" data-stage="green" src="assets/bg/passion_green.jpg" alt="未成熟的青绿百香果园" />
+    <img class="bg-layer" data-stage="turning" src="assets/bg/passion_turning.jpg" alt="半成熟转色期的百香果园" />
+    <img class="bg-layer active" data-stage="gold" src="assets/bg/orchard.jpg" alt="完全成熟的金黄百香果园" />
+  </div>
+
+  <main class="app">
+    <div class="brand">万绿果乡 · 多彩双江</div>
+
+    <section class="stage" aria-label="百香果少女">
+      <div class="girl-wrap">
+        <img id="girl" class="float" src="assets/expressions/calm_closed.webp" alt="黄金百香果少女" draggable="false" />
+      </div>
+      <div class="eat-cg" id="eatCg" aria-hidden="true">
+        <img id="eatImg" src="assets/eat/eat_hands.jpg" alt="香香摊开双手" draggable="false" />
+      </div>
+    </section>
+
+    <section class="dialogue" id="dialogueBox">
+      <span class="name-plate">？？？</span>
+      <div class="text" id="textEl" aria-live="polite"></div>
+      <div class="continue-hint" id="continueHint">点击继续 ▾</div>
+
+      <div class="input-zone">
+        <form class="name-form" id="nameForm" autocomplete="off">
+          <input id="nameInput" type="text" maxlength="12" placeholder="请输入你的名字" aria-label="请输入你的名字" />
+          <button class="btn-confirm" type="submit">确认</button>
+          <span class="hint" id="hintEl">先写下你的名字，我才好记住你呀～</span>
+        </form>
+        <button class="restart" id="restartBtn" type="button">换个名字</button>
+
+        <div class="choices" id="choices" role="group" aria-label="剧情选项">
+          <button class="choice-btn" type="button" data-choice="know">对的，请这样称呼我</button>
+          <button class="choice-btn" type="button" data-choice="rename">不对，我打错了，去改名</button>
+        </div>
+
+        <div class="quiz" id="quiz" role="group" aria-label="生长问答"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 坏结局：故障彩条层 -->
+  <div class="glitch" id="glitch" aria-hidden="true">
+    <div class="glitch__bars"></div>
+    <div class="glitch__scan"></div>
+    <div class="glitch__flash"></div>
+  </div>
+
+  <!-- 假删除进度窗（纯演出，不执行任何真实删除） -->
+  <div class="fake-del" id="fakeDelete" aria-hidden="true">
+    <div class="fd-window" id="fdWin">
+      <div class="fd-title"><span class="fd-dot"></span><span id="fdTitle">正在删除文件…</span></div>
+      <div class="fd-body" id="fdBody">
+        <div class="fd-file" id="fdFile">正在扫描：百香果原稿…</div>
+        <div class="fd-bar"><div class="fd-fill" id="fdFill"></div></div>
+        <div class="fd-meta"><span id="fdPct">0%</span><span id="fdCount">已删除 0 个文件</span></div>
+      </div>
+      <div class="fd-reveal" id="fdReveal" hidden>
+        <div class="fd-big">骗你的～！</div>
+        <div class="fd-sub" id="fdSub">你居然这么狠心……好吧，看来我们有必要重走一遍取名流程了。</div>
+        <button class="fd-btn" id="fdBack" type="button">重新取名</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 浏览器回退退出幕（备用，当前剧情不会退出程序） -->
+  <div class="exit-screen" id="exitScreen">
+    <div class="exit-title">程序已退出</div>
+    <div class="exit-sub">演示到此结束啦。网页版无法自动关闭标签页，可直接关闭此页面。</div>
+  </div>
+
+  <!-- 静态预加载全部用到的表情帧 -->
+  <div class="preload" aria-hidden="true">
+    <img src="assets/expressions/calm_open.webp" alt="" />
+    <img src="assets/expressions/calm_closed.webp" alt="" />
+    <img src="assets/expressions/calm_blink.webp" alt="" />
+    <img src="assets/expressions/happy_open.webp" alt="" />
+    <img src="assets/expressions/happy_closed.webp" alt="" />
+    <img src="assets/expressions/smile_closed.webp" alt="" />
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===== 节奏参数（毫秒，可直接改这里） ===== */
+  var ASSET_V            = "";
+  var CHAR_MS            = 120;  // 打字机每个字间隔
+  var PUNCT_PAUSE_MS     = 220;  // 遇到标点额外停顿
+  var MOUTH_OPEN_MS      = 400;  // 张嘴停留（约 0.4 秒，放慢说话节奏）
+  var MOUTH_CLOSED_MS    = 180;  // 闭嘴停留
+  var BLINK_DELAY_MS     = 350;  // 问完后多久闭眼
+  var BLINK_MS           = 900;  // 闭眼停留（0.9 秒）
+
+  /*
+   * 称呼策略（网页版）：
+   * 浏览器无法读取系统账户名，也不该读取。所有走进果园的访客，统一称呼为「果园来访者」。
+   */
+  var FALLBACK_PC_NAME = "果园来访者";
+  var pcNamePromise = Promise.resolve(FALLBACK_PC_NAME);
+
+  var STORAGE_KEY = "passion_player_name";
+  // 通关进度（仅保存在本机 localStorage，用于图鉴/证书/礼品结算）
+  var PROGRESS_KEY = "passion_progress_v1";
+  function loadProgress(){
+    try { return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; }
+    catch(e){ return {}; }
+  }
+  function markProgress(key, value){
+    try{
+      var p = loadProgress();
+      p[key] = (value === undefined ? 1 : value);
+      p.updatedAt = Date.now();
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
+    }catch(e){}
+  }
+
+  var girl     = document.getElementById("girl");
+  var textEl   = document.getElementById("textEl");
+  var form     = document.getElementById("nameForm");
+  var input    = document.getElementById("nameInput");
+  var hintEl   = document.getElementById("hintEl");
+  var restart  = document.getElementById("restartBtn");
+  var choices  = document.getElementById("choices");
+  var quizBox  = document.getElementById("quiz");
+  var bgEl     = document.getElementById("bg");
+  var eatCg    = document.getElementById("eatCg");
+  var eatImg   = document.getElementById("eatImg");
+  var glitch   = document.getElementById("glitch");
+  var exitScreen = document.getElementById("exitScreen");
+  var cont       = document.getElementById("continueHint");
+  var fake       = document.getElementById("fakeDelete");
+  var fdWin      = document.getElementById("fdWin");
+  var fdTitle    = document.getElementById("fdTitle");
+  var fdFile     = document.getElementById("fdFile");
+  var fdFill     = document.getElementById("fdFill");
+  var fdPct      = document.getElementById("fdPct");
+  var fdCount    = document.getElementById("fdCount");
+  var fdBody     = document.getElementById("fdBody");
+  var fdReveal   = document.getElementById("fdReveal");
+  var fdBack     = document.getElementById("fdBack");
+
+  var typeTimer = null;    // 打字节奏
+  var mouthTimer = null;   // 嘴型循环
+  var blinkTimer = null;   // 闭眼计时
+  var finishTyping = null;
+  var activePrefix = "calm";
+  var phase = "ask";       // ask-typing | asking | welcome-typing | done
+
+  function expr(key){
+    var k = String(key).replace(/\.(png|webp)$/i, ""); // 兼容误带扩展名，避免 .png.png
+    return "assets/expressions/" + k + ".webp" + ASSET_V;
+  }
+  function setGirl(key){ girl.src = expr(key); }
+  function setPlate(name){
+    var plate = document.querySelector(".name-plate");
+    if(plate) plate.textContent = name;
+  }
+
+  function clearMouthTimer(){
+    if(mouthTimer){ clearTimeout(mouthTimer); mouthTimer = null; }
+  }
+  function clearTypeTimer(){
+    if(typeTimer){ clearTimeout(typeTimer); typeTimer = null; }
+  }
+  function clearBlink(){
+    if(blinkTimer){ clearTimeout(blinkTimer); blinkTimer = null; }
+  }
+
+  // 较慢的说话嘴型循环：张嘴约 0.4s -> 闭嘴
+  function startMouth(prefix){
+    activePrefix = prefix;
+    clearMouthTimer();
+    var isOpen = true;
+    (function tick(){
+      setGirl(activePrefix + (isOpen ? "_open.webp" : "_closed.webp"));
+      var wait = isOpen ? MOUTH_OPEN_MS : MOUTH_CLOSED_MS;
+      isOpen = !isOpen;
+      mouthTimer = setTimeout(tick, wait);
+    })();
+  }
+  function stopMouth(prefix){
+    clearMouthTimer();
+    if(prefix) setGirl(prefix + "_closed.webp");
+  }
+
+  // 问完后的一次闭眼：平静闭眼 0.9s，再回到睁眼闭嘴
+  function blinkOnce(){
+    clearBlink();
+    setGirl("calm_closed.webp");
+    blinkTimer = setTimeout(function(){
+      if(phase !== "asking") return;
+      setGirl("calm_blink.webp");
+      blinkTimer = setTimeout(function(){
+        if(phase === "asking") setGirl("calm_closed.webp");
+      }, BLINK_MS);
+    }, BLINK_DELAY_MS);
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  // 按已显示字符数，把分段文本渲染成带高亮的 HTML
+  function renderSegments(segs, count){
+    var html = "", remain = count;
+    for(var i=0;i<segs.length;i++){
+      if(remain <= 0) break;
+      var chars = Array.from(segs[i].t);
+      var take = Math.min(chars.length, remain);
+      var piece = escapeHtml(chars.slice(0, take).join(""));
+      html += segs[i].cls ? ('<span class="' + segs[i].cls + '">' + piece + '</span>') : piece;
+      remain -= take;
+    }
+    return html;
+  }
+
+  // 打字机：文本按字出现，嘴型走独立的慢循环
+  function speak(segments, prefix, onDone){
+    clearTypeTimer();
+    clearMouthTimer();
+    clearBlink();
+
+    var segs = typeof segments === "string" ? [{t: segments}] : segments;
+    var chars = [];
+    segs.forEach(function(s){
+      Array.from(s.t).forEach(function(ch){ chars.push(ch); });
+    });
+
+    var i = 0;
+    textEl.innerHTML = "";
+    startMouth(prefix);
+
+    function finish(){
+      clearTypeTimer();
+      stopMouth(prefix);
+      textEl.innerHTML = renderSegments(segs, chars.length);
+      finishTyping = null;
+      if(onDone) onDone();
+    }
+    finishTyping = finish;
+
+    function step(){
+      if(i >= chars.length){ finish(); return; }
+      var ch = chars[i];
+      i += 1;
+      textEl.innerHTML = renderSegments(segs, i);
+      var isPunct = /[，。！？、；：…,.!?;:]/.test(ch);
+      typeTimer = setTimeout(step, CHAR_MS + (isPunct ? PUNCT_PAUSE_MS : 0));
+    }
+    step();
+  }
+
+  // 点击对话框可立即显示整句（点输入框/按钮时不触发）
+  document.getElementById("dialogueBox").addEventListener("click", function(e){
+    if(e.target.closest("input,button,a,form")) return;
+    if(finishTyping){ finishTyping(); return; } // 打字中点击：先补全整句
+    if(advanceFn){ var fn = advanceFn; advanceFn = null; hideContinue(); fn(); } // 整句后点击：进入下一句
+  });
+
+  var hideTimer = null;
+  function showForm(){
+    if(hideTimer){ clearTimeout(hideTimer); hideTimer = null; }
+    form.classList.remove("collapsed");
+    form.classList.add("show");
+    setTimeout(function(){ try{ input.focus({preventScroll:true}); }catch(_){ input.focus(); } }, 350);
+  }
+  function hideForm(){
+    form.classList.remove("show");
+    if(hideTimer) clearTimeout(hideTimer);
+    hideTimer = setTimeout(function(){ form.classList.add("collapsed"); }, 340);
+  }
+
+  function showError(){
+    hintEl.classList.add("show");
+    input.classList.add("error");
+    form.classList.remove("shake");
+    void form.offsetWidth; // 重置抖动动画
+    form.classList.add("shake");
+  }
+  function clearError(){
+    hintEl.classList.remove("show");
+    input.classList.remove("error");
+  }
+  input.addEventListener("input", clearError);
+
+  // 根据玩家输入名字的特点，给不一样的第一反应，避免千篇一律“真好听”
+  function welcomeReaction(n){
+    var len = Array.from(n).length;
+    if(/[果香甜蜜橙柠柚莓桃李芒]/.test(n))
+      return "名字里好像藏着一股甜甜的果香，和我特别有缘分";
+    if(/[a-zA-Z]/.test(n) && len >= 3)
+      return "念起来有点像故事书里的名字，特别又好听";
+    if(len >= 5)
+      return "名字长长的、很有诗意，我一下就记住了";
+    if(len <= 2)
+      return "短短的真可爱，我一下子就记住啦";
+    var pool = [
+      "听起来暖暖的，我很喜欢",
+      "念起来很顺口，真是个好名字",
+      "温柔又好记，很高兴认识你",
+      "这个名字带着笑意，我记住啦"
+    ];
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function buildWelcome(name, pcName){
+    var realPc = pcName && pcName !== FALLBACK_PC_NAME;
+    var segs = [
+      {t:"原来你叫"},
+      {t:name, cls:"hl-name"},
+      {t:"，" + welcomeReaction(name) + "。"}
+    ];
+    segs.push({t:"我应该称呼你为"});
+    segs.push({t:name, cls:"hl-name"});
+    segs.push({t:"，对吗？"});
+    if(realPc){
+      segs.push({t:"不过走进这片果园的人，我都叫他们"});
+      segs.push({t:"果园来访者", cls:"hl-pc"});
+      segs.push({t:"。"});
+    }
+    return segs;
+  }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = input.value.trim();
+    if(!name){ showError(); input.focus(); return; }
+
+    try{ localStorage.setItem(STORAGE_KEY, name); }catch(_){}
+    clearError();
+    clearBlink();
+    hideForm();
+    restart.classList.remove("show");
+
+    phase = "welcome-typing";
+    pcNamePromise.then(function(pcName){
+      speak(buildWelcome(name, pcName), "happy", function(){
+        phase = "choices";
+        showChoices();
+      });
+    });
+  });
+
+  restart.addEventListener("click", function(){
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(_){}
+    location.reload();
+  });
+
+  // ===== 欢迎语后的分支选项 =====
+  var BAD_END_MS = 2000; // 狰狞表情 + 故障演出停留约 2 秒
+
+  // 小屏下对话框内部可滚动：选项/问答出现后自动滚到底，避免按钮藏在屏幕外点不到
+  var dlgEl = document.getElementById("dialogueBox");
+  function scrollDialogueTail(){
+    setTimeout(function(){
+      try{ dlgEl.scrollTo({ top: dlgEl.scrollHeight, behavior:"smooth" }); }
+      catch(_){ dlgEl.scrollTop = dlgEl.scrollHeight; }
+    }, 40);
+  }
+
+  function showChoices(){
+    if(phase === "glitch") return;
+    choices.classList.add("show");
+    scrollDialogueTail();
+  }
+  function hideChoices(){
+    choices.classList.remove("show");
+  }
+
+  // ===== 点击分页的对话脚本（选 1 后的解释 + 香香自我介绍） =====
+  var advanceFn = null;
+  function showContinue(){ cont.classList.add("show"); }
+  function hideContinue(){ cont.classList.remove("show"); }
+
+  // 文案依据：双江镇寨子村“双江黄金百香果生态园”、万绿湖、粤赣古驿道等公开/企业资料整理
+  var INTRO_SCRIPT = [
+    { mood:"calm", segs:"对了，不管是第一次来还是常来，走进这片果园的人，我都叫他们「果园来访者」。" },
+    { mood:"calm", segs:"对了，聊了这么久，我还没正式自我介绍呢——现在，就让我郑重地介绍一下自己吧。" },
+    { mood:"happy", plate:"香香", segs:[
+      {t:"你好呀，我叫"}, {t:"香香", cls:"hl-name"},
+      {t:"～我诞生在河源东源双江镇寨子村的黄金百香果生态园，是万绿湖畔一颗黄金百香果化成的果香精灵。"}
+    ]},
+    { mood:"calm", segs:[
+      {t:"我的家就在美丽的"}, {t:"万绿湖", cls:"hl-name"},
+      {t:"边。湖水碧绿清澈，群山环抱着湖面，连吹过果园的风里，都带着淡淡的果香。"}
+    ]},
+    { mood:"happy", segs:"古老的粤赣古驿道从山间穿过，清冽的山泉绕着果园流淌；春天有花香，秋天满枝都是金灿灿的果子。" },
+    { mood:"happy", segs:"万绿湖是不是特别美？等百香果成熟的时候，欢迎你来双江镇，我在果园里等你呀。" }
+  ];
+
+  function playLines(lines, allDone){
+    var idx = 0;
+    function run(){
+      if(idx >= lines.length){ if(allDone) allDone(); return; }
+      var line = lines[idx++];
+      phase = "intro-typing";
+      if(line.plate) setPlate(line.plate);
+      speak(line.segs, line.mood || "calm", function(){
+        phase = "intro-wait";
+        showContinue();
+        advanceFn = function(){
+          if(idx < lines.length){ run(); }
+          else { hideContinue(); if(allDone) allDone(); }
+        };
+      });
+    }
+    run();
+  }
+
+  // 选项一：解释用户名来源，接着做自我介绍
+  function chooseKnow(){
+    hideChoices();
+    playLines(INTRO_SCRIPT, function(){
+      startBirth(); // 自我介绍结束后进入“百香果的诞生”生长章节
+    });
+  }
+
+  // 选项二：名字打错了，清掉这次记下的名字，回到取名环节
+  function goRename(){
+    hideChoices();
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(_){}
+    location.replace(location.pathname + "?rename=1");
+  }
+
+  choices.addEventListener("click", function(e){
+    var btn = e.target.closest(".choice-btn");
+    if(!btn) return;
+    var choice = btn.getAttribute("data-choice");
+    if(choice === "know") chooseKnow();
+    else if(choice === "rename") goRename();
+  });
+
+  // ===== 百香果的诞生：三阶段推镜 + 停留问答（知识点来自企业简介） =====
+  var STAGE_SHOT = { green:"kb-wide", turning:"kb-mid", gold:"kb-close" };
+  var bgLayers = {};
+  Array.prototype.forEach.call(bgEl.querySelectorAll(".bg-layer"), function(img){
+    bgLayers[img.getAttribute("data-stage")] = img;
+  });
+
+  // 切换生长阶段背景，并重启对应景别的缓慢推镜
+  function setStage(name){
+    var target = bgLayers[name];
+    if(!target) return;
+    Object.keys(bgLayers).forEach(function(k){
+      bgLayers[k].classList.remove("active","kb-wide","kb-mid","kb-close");
+    });
+    void bgEl.offsetWidth; // 强制回流以重启动画
+    target.classList.add("active");
+    target.classList.add(STAGE_SHOT[name]);
+  }
+
+  function hideQuiz(){
+    quizBox.classList.remove("show","locked");
+    quizBox.innerHTML = "";
+  }
+
+  // 问答：答错标红并禁用该选项、可继续选；答对标绿锁定，随后播放讲解
+  function askQuiz(step, onCorrect, onWrong){
+    hideQuiz();
+    step.options.forEach(function(opt, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice-btn quiz-opt";
+      b.textContent = opt;
+      b.addEventListener("click", function(){
+        if(quizBox.classList.contains("locked")) return;
+        if(i === step.answer){
+          b.classList.add("correct");
+          quizBox.classList.add("locked");
+          Array.prototype.forEach.call(quizBox.querySelectorAll(".quiz-opt"), function(x){
+            x.disabled = true;
+          });
+          setTimeout(onCorrect, 720);
+        }else{
+          b.classList.add("wrong");
+          b.disabled = true;
+          if(onWrong && step.wrong && step.wrong[i]) onWrong(i);
+        }
+      });
+      quizBox.appendChild(b);
+    });
+    quizBox.classList.add("show");
+    scrollDialogueTail();
+  }
+
+  // 感官感受选择：三个选项都成立，选中即锁定并回调，不判对错
+  function askSense(step, onPick){
+    hideQuiz();
+    step.options.forEach(function(opt, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice-btn quiz-opt";
+      b.textContent = opt;
+      b.addEventListener("click", function(){
+        if(quizBox.classList.contains("locked")) return;
+        b.classList.add("picked");
+        quizBox.classList.add("locked");
+        Array.prototype.forEach.call(quizBox.querySelectorAll(".quiz-opt"), function(x){
+          x.disabled = true;
+        });
+        setTimeout(function(){ onPick(i); }, 520);
+      });
+      quizBox.appendChild(b);
+    });
+    quizBox.classList.add("show");
+    scrollDialogueTail();
+  }
+
+  var BIRTH_STEPS = [
+    { type:"sense", stage:"green", mood:"calm",
+      segs:"你沿着粤赣古驿道，走进万绿湖边的百香果园。湿润的湖风穿过层层藤叶，空气里是青草、嫩叶和小青果淡淡的清涩气息，耳边全是叶子沙沙的响声。",
+      q:"刚走进这片青绿的果园，你心里是什么感觉？",
+      options:["清凉又放松","好奇地东张西望","觉得充满生机"],
+      replies:[
+        "是呀，湖边的风一吹，连叶子摇晃的声音都变慢了，很适合深深吸一口气。",
+        "这些躲在叶子里的青色小果子，正喝着山泉水、晒着太阳，一天天慢慢长大呢。",
+        "它们都在悄悄攒着劲儿，等糖分一点点填满，将来就会变成漂亮的金黄色。"
+      ] },
+    { type:"quiz", stage:"green",
+      q:"你知道吗？寨子村的百香果能长得这么好，最离不开下面哪一项自然条件？",
+      options:["山泉活水和万绿湖库区的湿润气候","终年严寒和冰雪","干旱少雨的沙漠气候"],
+      answer:0,
+      explain:"答对啦！生态园紧邻万绿湖，山泉活水终年穿过果园，再加上广西农科院选育的耐热良种，小青果才能安心长大。",
+      wrong:{
+        1:"哎呀，双江镇可没有终年不化的冰雪哦，香香耐热又爱喝泉水，再想想嘛～",
+        2:"沙漠太干啦，我是喝着山泉水长大的，给你个提示：就在碧绿的万绿湖边呀。"
+      } },
+
+    { type:"sense", stage:"turning", mood:"happy",
+      segs:"日子一天天过去，果皮由青转黄，黄绿、橙黄在阳光下慢慢晕开，像被打翻的调色盘。再走进果园，青涩味淡了，风里开始飘起一点点酸甜的果香。",
+      q:"闻到这股渐渐变甜的味道，你现在是什么心情？",
+      options:["开始期待成熟","觉得很治愈","想凑近闻一闻"],
+      replies:[
+        "再等等，等果皮变成通透的金黄色，那股蜂蜜一样的甜香会更浓哦。",
+        "阳光、湖水和果香混在一起，确实让人心里软软的，特别安心。",
+        "这是糖分在慢慢积累的信号，转色期的果香可是一天比一天浓呢。"
+      ] },
+    { type:"quiz", stage:"turning",
+      q:"转色期的黄金百香果，和普通紫皮百香果比，味道上最大的不同是什么？",
+      options:["更酸、更涩","蜜香清甜，酸度柔和","完全没有香味"],
+      answer:1,
+      explain:"没错！它带着热带蜂蜜甜香和天然果蜜清香，酸度柔和不呛口，不像普通紫皮百香果那样偏酸涩。",
+      wrong:{
+        0:"那是普通紫皮百香果的一点小酸涩啦，黄金百香果可是出了名的蜜香清甜。",
+        2:"怎么会没有香味呢，我可是隔着老远就能闻到的“果香小富婆”，再选选看？"
+      } },
+
+    { type:"sense", stage:"gold", mood:"happy",
+      segs:"等满架果子都变成通透温润的金黄色，表面带着细密的小果点，就像挂上了一盏盏小灯笼。蜂蜜似的甜香混着湖水的湿润扑面而来，远远就能闻到。",
+      q:"站在这片金灿灿的果香里，你最想做什么？",
+      options:["马上尝一口","拿出手机拍照","为果农的丰收鼓掌"],
+      replies:[
+        "哈哈，别急，等下我就请你亲口尝一尝。",
+        "快拍快拍，金黄果园和碧绿的万绿湖同框，怎么拍都好看。",
+        "从青绿到金黄，这是果农们照料了一整年的成果，确实值得好好鼓掌。"
+      ] },
+    { type:"quiz", stage:"gold",
+      q:"黄金百香果被叫作水果里的“VC小富婆”，下面哪个说法是正确的？",
+      options:["只含维生素，不含矿物质","富含维生素C、E和钙、磷、铁、钾，还能榨汁做果茶","吃了会立刻变老"],
+      answer:1,
+      explain:"对啦！它含有丰富的维生素C、维生素E和钙、磷、铁、钾等元素，榨汁、做果酱、泡果茶都很美味。",
+      wrong:{
+        0:"不止维生素哦，我还有钙、磷、铁、钾和膳食纤维呢。",
+        2:"哈哈，怎么会变老，富含维生素的我可是很养人的，再选选看～"
+      } },
+    { type:"eat", stage:"gold" },
+    { type:"line", stage:"gold", mood:"happy",
+      segs:"就在满架金灿灿的果香里，我——香香，就这样诞生啦！" }
+  ];
+
+  // ===== 成熟奖励：双手尝果，果肉随“再吃一口”逐口减少 =====
+  var EAT_HANDS = "assets/eat/eat_hands.jpg";
+  var EAT_FULL  = "assets/eat/eat_full.jpg";
+  var EAT_BITES = [
+    "assets/eat/eat_quarter1.jpg",
+    "assets/eat/eat_half.jpg",
+    "assets/eat/eat_quarter3.jpg",
+    "assets/eat/eat_empty.jpg"
+  ];
+  var EAT_LINES = [
+    "嗯～蜜香一下子在嘴里化开了，甜甜的，还带着一点点天然果酸，一点都不腻。",
+    "籽也可以一起嚼哦，脆脆的，里面还有丰富的膳食纤维呢。",
+    "哎呀，你吃得也太快啦，是不是比想象中还要香甜？",
+    "吃光啦～果壳先别丢，它还能做成小手工。等以后学会调配百香果美食，我再做给你吃呀。"
+  ];
+  var eatCount = 0, eatTimer = null, eatDone = null;
+
+  function setEatImg(src){
+    if(eatImg.getAttribute("src") !== src) eatImg.src = src;
+  }
+  function showEatButton(label){
+    quizBox.innerHTML = "";
+    quizBox.classList.remove("locked");
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice-btn quiz-opt";
+    b.textContent = label;
+    b.addEventListener("click", onEatButton);
+    quizBox.appendChild(b);
+    quizBox.classList.add("show");
+  }
+  function startEat(done){
+    eatDone = done;
+    eatCount = 0;
+    if(eatTimer){ clearTimeout(eatTimer); eatTimer = null; }
+    hideChoices();
+    hideQuiz();
+    hideContinue();
+    advanceFn = null;
+    document.body.classList.add("eating");
+    eatCg.classList.add("on");
+    setEatImg(EAT_HANDS);
+    // 先展示张开的双手，约 1.8 秒后把剖面“放”到掌心
+    eatTimer = setTimeout(function(){ if(eatCount === 0) setEatImg(EAT_FULL); }, 1800);
+    phase = "eat-typing";
+    speak("说了这么多，也请你尝一口吧～", "happy", function(){
+      if(eatTimer){ clearTimeout(eatTimer); eatTimer = null; }
+      setEatImg(EAT_FULL);
+      phase = "eat-wait";
+      showEatButton("尝一口");
+    });
+  }
+  function onEatButton(){
+    if(eatCount >= EAT_BITES.length){ finishEat(); return; }
+    eatCount += 1;
+    hideQuiz();
+    setEatImg(EAT_BITES[eatCount - 1]);
+    phase = "eat-chew";
+    speak(EAT_LINES[eatCount - 1], "happy", function(){
+      phase = "eat-wait";
+      showEatButton(eatCount < EAT_BITES.length ? "再吃一口" : "继续");
+    });
+  }
+  function finishEat(){
+    hideQuiz();
+    document.body.classList.remove("eating");
+    eatCg.classList.remove("on");
+    if(eatTimer){ clearTimeout(eatTimer); eatTimer = null; }
+    var fn = eatDone;
+    eatDone = null;
+    if(fn) fn();
+  }
+  [EAT_HANDS, EAT_FULL].concat(EAT_BITES).forEach(function(s){ var im = new Image(); im.src = s; });
+
+  // 主线终点：把“调配小厨房”作为进入果园后的最后一道环节，
+  // 主按钮唯一突出；“重新取名”弱化为次级按钮（假删除分支在开场二选一里仍可体验）。
+  function showFinale(){
+    hideChoices();
+    hideQuiz();
+    hideContinue();
+    quizBox.classList.remove("locked");
+    quizBox.innerHTML = "";
+
+    var go = document.createElement("a");
+    go.id = "toKitchen";
+    go.className = "choice-btn kitchen-link";
+    go.href = "kitchen.html";
+    go.textContent = "🍳 最后一步：去调配百香果美食";
+    go.addEventListener("click", function(){ markProgress("kitchen_entry"); });
+
+    var again = document.createElement("button");
+    again.type = "button";
+    again.className = "choice-btn finale-ghost";
+    again.textContent = "换个名字，重新走一遍";
+    again.addEventListener("click", function(){
+      try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+      location.reload();
+    });
+
+    quizBox.appendChild(go);
+    quizBox.appendChild(again);
+    quizBox.classList.add("show");
+  }
+
+  var birthIdx = 0;
+  function startBirth(){
+    birthIdx = 0;
+    runBirthStep();
+  }
+  function runBirthStep(){
+    if(birthIdx >= BIRTH_STEPS.length){
+      phase = "finale";
+      showFinale(); // 主线最后一环：进入调配小厨房
+      return;
+    }
+
+    var step = BIRTH_STEPS[birthIdx++];
+    hideChoices();
+    hideQuiz();
+    hideContinue();
+    advanceFn = null;
+    if(step.stage) setStage(step.stage);
+
+    if(step.type === "eat"){
+      startEat(function(){ markProgress("eat"); runBirthStep(); });
+      return;
+    }
+
+    if(step.type === "sense"){
+      phase = "sense-typing";
+      speak(step.segs, step.mood || "calm", function(){
+        phase = "sense-question-typing";
+        speak(step.q, "happy", function(){
+          phase = "sense-choose";
+          askSense(step, function(i){
+            markProgress("sense_" + (step.stage || "x"));
+            phase = "sense-reply-typing";
+            speak(step.replies[i], "happy", function(){
+              phase = "birth-wait";
+              showContinue();
+              advanceFn = function(){ runBirthStep(); };
+            });
+          });
+        });
+      });
+      return;
+    }
+
+    if(step.type === "quiz"){
+      phase = "birth-quiz-typing";
+      speak(step.q, "calm", function(){
+        phase = "birth-quiz";
+        askQuiz(step, function(){
+          markProgress("quiz_" + (step.stage || "x"));
+          phase = "birth-explain-typing";
+          speak(step.explain, "happy", function(){
+            phase = "birth-wait";
+            showContinue();
+            advanceFn = function(){ runBirthStep(); };
+          });
+        }, function(wi){
+          phase = "birth-wrong";
+          speak(step.wrong[wi], "calm", function(){ phase = "birth-quiz"; });
+        });
+      });
+    }else{
+      phase = "birth-typing";
+      speak(step.segs, step.mood || "calm", function(){
+        phase = "birth-wait";
+        showContinue();
+        advanceFn = function(){ runBirthStep(); };
+      });
+    }
+  }
+
+  // ===== 开场：平静询问名字 =====
+  phase = "ask-typing";
+  setGirl("calm_closed");
+  var RENAME_MODE = /[?&]rename=1/.test(location.search);
+  setTimeout(function(){
+    speak(RENAME_MODE ? "好，那我们重新来一次——你叫什么名字呢？" : "你好呀～欢迎来到黄金百香果园！请问，你叫什么名字呢？", "calm", function(){
+      phase = "asking";
+      showForm();
+      blinkOnce();
+    });
+  }, RENAME_MODE ? 260 : 650);
+})();
+</script>
+<script src="assets/bgm.js"></script>
+</body>
+</html>
